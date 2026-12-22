@@ -173,7 +173,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\
 
 ## Contributing
 
-欢迎提交 issue 或 pull request。新增 Agent 适配前先读 [`docs/bridge-authoring.md`](docs/bridge-authoring.md)；提交前请确保没有真实账号、Cookie、token、本机路径、私聊或会话日志。README 与文档保持“结论先行、最短上手、边界清楚”，不要写成操作流水账。
+欢迎提交 issue 或 pull request。新增 Agent 适配前先读 [`docs/bridge-authoring.md`](docs/bridge-authoring.md)；提交前请确保没有真实账号、Cookie、token、本机路径、私聊或会话日志。
 
 ## License
 

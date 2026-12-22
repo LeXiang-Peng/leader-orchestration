@@ -17,6 +17,7 @@ for (let i = 0; i < args.length; i += 1) {
 const errors = [];
 const requiredFiles = [
   'README.md',
+  'AGENTS.md',
   'LICENSE',
   'NOTICE.md',
   '.gitignore',
