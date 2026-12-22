@@ -1,6 +1,6 @@
 # 发布到 GitHub 前的检查清单
 
-本仓库只在本地准备好，不包含远程地址，也不会自动 push。按下面顺序执行即可。
+本仓库已推送到 GitHub；以下是后续更新的检查清单，不会自动 push。
 
 ## 1. 再跑一次验证
 
@@ -39,7 +39,7 @@ git -c user.name="Leader Orchestration Contributors" `
     commit -m "Initial open-source release: leader-orchestration skill and agent bridges"
 ```
 
-在 GitHub 新建一个空仓库（不要勾选自动生成 README / LICENSE），然后：
+仓库已创建并设置 `origin`（`git@github.com:LeXiang-Peng/leader-orchestration.git`）。如需重建或迁移，在 GitHub 新建一个空仓库（不要勾选自动生成 README / LICENSE），然后：
 
 ```powershell
 git remote add origin <YOUR_REPO_URL>

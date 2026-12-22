@@ -122,8 +122,9 @@ for (const file of files) {
   for (const rule of rules) {
     lines.forEach((line, idx) => {
       for (const m of line.matchAll(rule.re)) {
-        if (rule.id === 'email-address' && /@example\.(?:com|org|net|invalid)$/i.test(m[0])) {
-          continue;
+        if (rule.id === 'email-address') {
+          if (/@example\.(?:com|org|net|invalid)$/i.test(m[0])) continue;
+          if (m[0].toLowerCase() === 'git@github.com') continue;
         }
         const start = m.index ?? 0;
         const masked = line.slice(0, start) + '***' + line.slice(start + m[0].length);
