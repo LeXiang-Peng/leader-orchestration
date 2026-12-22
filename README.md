@@ -148,7 +148,7 @@ T-001 验收：通过
 - **桌面桥主要依赖 UI 自动化**（WorkBuddy 另有 headless CLI）：CDP 端口开启时本机程序可控制对应应用；选择器随版本更新会变，升级后先跑冒烟测试。Marvis 桥是实验性的，本轮未重测。
 - **`ask_acp` 子代理是一次性的**：成员在最终回复里用 `【向 leader 请示】` 提问；leader 用同一 profile 带上下文重新委派，不能假定同一子代理会持续在线。
 - **信箱没有推送**：Qoder CN / OpenCode 只在主动调用 `check_inbox` / `wait_for_messages` 时看到新消息；重要任务要在提示词里明确让对方查收件箱。
-- **即梦网页 Agent 是实验脚本**：需要专用 Edge profile 并登录，真实发送可能消耗积分；本仓库只做语法检查，未在当前版本复测。见 [`docs/agents/jimeng.md`](docs/agents/jimeng.md)。
+- **即梦网页 Agent 是实验脚本**：需要专用 Edge profile 并登录，真实发送可能消耗积分；当前脚本只发送文本提示词，参考图上传未实现；本仓库只做语法检查，未在当前版本复测。见 [`docs/agents/jimeng.md`](docs/agents/jimeng.md)。
 - **平台范围**：桌面插件是 Windows-first；`dsh-bridge-mcp` 已在 Windows 上用 Node 24 跑过集成测试，尚未在 Linux/macOS 上复测。GitHub Actions 已配置；首次 `validate` 运行通过（node + skill）。
 - **权限示例默认保守**：公开模板使用 `permission: reject` / `sessionPermission: ask`；[`docs/permissions.md`](docs/permissions.md) 里的 `allow` / `danger-full-access` 是维护者个人设置，不要照抄到不可信环境。
 - **发布状态**：已推送到 GitHub [LeXiang-Peng/leader-orchestration](https://github.com/LeXiang-Peng/leader-orchestration)；未发布 npm 包。后续更新按 [`docs/publishing.md`](docs/publishing.md) 的检查清单执行。
