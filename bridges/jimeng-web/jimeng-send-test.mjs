@@ -1,12 +1,55 @@
 #!/usr/bin/env node
-// Send a probe prompt in Jimeng's web Agent mode and poll the page for a reply.
-// WARNING: real send; may consume account credits. Use a test conversation only.
+// Attach optional local reference images, send a prompt in Jimeng's web Agent mode,
+// and poll the page for a reply. WARNING: real send may consume account credits.
 // Requires Node.js >= 22.4 (global fetch + WebSocket).
+// Usage:
+//   node jimeng-send-test.mjs [--image <path>]... [--attach-only] [prompt]
+import fs from 'node:fs';
+import path from 'node:path';
+
 const port = Number(process.env.JIMENG_CDP_PORT || 9225);
-const prompt = process.argv[2] || '请只回复：即梦 Agent 探针通过。不要生成图片或视频。';
+const argv = process.argv.slice(2);
+const images = [];
+let attachOnly = false;
+const promptParts = [];
+for (let i = 0; i < argv.length; i += 1) {
+  const arg = argv[i];
+  if (arg === '--image') {
+    if (!argv[i + 1]) {
+      console.error('--image requires a file path');
+      process.exit(1);
+    }
+    images.push(path.resolve(argv[++i]));
+  } else if (arg.startsWith('--image=')) {
+    images.push(path.resolve(arg.slice('--image='.length)));
+  } else if (arg === '--attach-only') {
+    attachOnly = true;
+  } else {
+    promptParts.push(arg);
+  }
+}
+for (const image of images) {
+  if (!fs.existsSync(image) || !fs.statSync(image).isFile()) {
+    console.error(`Image not found: ${path.basename(image)}`);
+    process.exit(1);
+  }
+}
+
+const prompt = promptParts.join(' ') || '请只回复：即梦 Agent 探针通过。不要生成图片或视频。';
 const expected = process.env.JIMENG_EXPECT || '探针通过';
 const waitMs = Number(process.env.JIMENG_WAIT_MS || 60000);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const mimeByExt = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const countOccurrences = (text, needle) => {
+  if (!needle) return 0;
+  let count = 0;
+  let index = 0;
+  while ((index = text.indexOf(needle, index)) !== -1) {
+    count += 1;
+    index += needle.length;
+  }
+  return count;
+};
 
 const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const page = targets.find((t) => t.type === 'page' && /jimeng/.test(t.url || ''));
@@ -45,6 +88,62 @@ async function evalValue(expression) {
     return { error: String(e.message || e).slice(0, 300) };
   }
 }
+async function referenceImageCount() {
+  const value = await evalValue(`(() => {
+    const root = document.querySelector('[data-content-generator-references]');
+    return root ? root.querySelectorAll('img').length : -1;
+  })()`);
+  return typeof value === 'number' ? value : -1;
+}
+async function promptRect() {
+  return evalValue(`(() => {
+    const e = document.querySelector('[contenteditable="true"][aria-label="提示词"]');
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  })()`);
+}
+
+await send('Page.enable');
+for (const image of images) {
+  const before = await referenceImageCount();
+  if (before < 0) {
+    console.error('Jimeng reference container not found; open the Agent mode composer first.');
+    ws.close();
+    process.exit(1);
+  }
+  const rect = await promptRect();
+  if (!rect || !Number.isFinite(rect.x) || !Number.isFinite(rect.y)) {
+    console.error('Prompt field not ready; run jimeng-enter-agent.mjs first.');
+    ws.close();
+    process.exit(1);
+  }
+  const mime = mimeByExt[path.extname(image).toLowerCase()] || 'application/octet-stream';
+  const data = { items: [{ mimeType: mime, data: '', title: '', baseURL: '' }], files: [image], dragOperationsMask: 1 };
+  await send('Input.dispatchDragEvent', { type: 'dragEnter', x: rect.x, y: rect.y, data });
+  await send('Input.dispatchDragEvent', { type: 'dragOver', x: rect.x, y: rect.y, data });
+  await sleep(250);
+  await send('Input.dispatchDragEvent', { type: 'drop', x: rect.x, y: rect.y, data });
+  const deadline = Date.now() + 10000;
+  let after = before;
+  while (Date.now() < deadline) {
+    await sleep(300);
+    after = await referenceImageCount();
+    if (after > before) break;
+  }
+  if (after <= before) {
+    console.error(`Reference image did not appear in composer: ${path.basename(image)}`);
+    ws.close();
+    process.exit(1);
+  }
+  console.log(`attached ${path.basename(image)} (reference images: ${after})`);
+}
+
+if (attachOnly) {
+  console.log(JSON.stringify({ attachedImages: await referenceImageCount(), attachOnly: true }));
+  ws.close();
+  process.exit(0);
+}
 
 const focused = await evalValue(`(() => {
   const fields = [...document.querySelectorAll('[contenteditable="true"][role="textbox"]')].filter((e) =>
@@ -69,6 +168,8 @@ if (!focused || focused.focused !== true) {
 
 await send('Input.insertText', { text: prompt });
 await sleep(700);
+const baselineState = await evalValue(`(() => ({ text: (document.body.innerText || '').replace(/\\s+/g, ' ') }))()`);
+const baselineCount = countOccurrences(baselineState?.text || '', expected);
 const clicked = await evalValue(`(() => {
   const buttons = [...document.querySelectorAll('button')].filter((b) =>
     b.offsetWidth > 0 && b.offsetHeight > 0 && b.getAttribute('aria-label') === '生成' && !b.disabled);
@@ -88,19 +189,22 @@ while (Date.now() - started < waitMs) {
   await sleep(2000);
   const state = await evalValue(`(() => {
     const text = (document.body.innerText || '').replace(/\\s+/g, ' ');
-    return { url: location.href, title: document.title, text: text.slice(-1200) };
+    return { path: location.pathname, title: document.title, text: text.slice(-1200) };
   })()`);
   last = state;
   const text = state?.text || '';
-  if (text.includes(expected) || text.includes('生成失败') || text.includes('积分不足')) break;
+  if (countOccurrences(text, expected) > baselineCount || text.includes('生成失败') || text.includes('积分不足')) break;
 }
 
 const text = last?.text || '';
 console.log(JSON.stringify({
   elapsedMs: Date.now() - started,
-  url: last?.url || null,
+  path: last?.path || null,
   title: last?.title || null,
-  expectedMatched: text.includes(expected),
+  referenceImages: await referenceImageCount(),
+  baselineExpectedCount: baselineCount,
+  expectedCount: countOccurrences(text, expected),
+  expectedMatched: countOccurrences(text, expected) > baselineCount,
   generationFailed: text.includes('生成失败'),
   insufficientCredits: text.includes('积分不足'),
   tail: text.slice(-600),

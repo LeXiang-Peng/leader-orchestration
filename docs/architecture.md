@@ -62,7 +62,7 @@
 - DSH 插件（`dsh-doubao`、`dsh-marvis`、`dsh-wb`）连接桌面客户端的远程调试端口：读界面状态、往输入框写文字、点发送、轮询读取回复。作者环境端口：豆包 9222、Marvis 9333、WorkBuddy 9223（都只绑回环）。
 - 这是最后手段：选择器依赖客户端 DOM，版本或语言一变就可能失效；权限请求只能靠界面上的按钮，语义化程度低；CDP 端口打开期间本机任何进程都能控制该应用。
 - WorkBuddy 另有 `wb_run_agent` 无界面路径（`codebuddy -p`），作者环境 2026-12-19 因未登录返回 `Authentication required`；GUI 路径当时可用。
-- 即梦网页 Agent 使用专用 Edge + CDP（默认 9225）的独立实验脚本（非 DSH 插件）：进入「Agent 模式」、用 `Input.insertText` 写「提示词」、轮询页面回复。历史验证有探针回复，本仓库未复测；真实发送会消耗积分。见 [即梦网页 Agent](agents/jimeng.md)。
+- 即梦网页 Agent 使用专用 Edge + CDP（默认 9225）的独立实验脚本（非 DSH 插件）：进入「Agent 模式」、用 `Input.insertText` 写「提示词」、用 `Input.dispatchDragEvent` 附加参考图、轮询页面回复。本仓库已做 2 次真实发送测试；真实发送会消耗积分。见 [即梦网页 Agent](agents/jimeng.md)。
 
 ## 3. 为什么信箱不能“即时唤醒”
 

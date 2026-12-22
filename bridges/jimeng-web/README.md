@@ -27,12 +27,18 @@
 | 脚本 | 作用 | 是否会消耗积分 |
 |---|---|---|
 | `jimeng-enter-agent.mjs` | 打开首页，轮询并点击「Agent 模式」入口 | 否（只切换页面模式） |
-| `jimeng-send-test.mjs` | 聚焦「提示词」输入框，`Input.insertText` 填入探针，点击「生成」并轮询页面文本 | 可能（真实发送） |
+| `jimeng-send-test.mjs` | 聚焦「提示词」输入框；可传 `--image <path>` 附加参考图，`Input.insertText` 填入提示词，点击「生成」并轮询页面文本 | 可能（真实发送） |
 | `cdp-eval.mjs` | 只读诊断：列页面状态或执行自定义 JS 表达式 | 否 |
 
 ```powershell
 node jimeng-enter-agent.mjs
 node jimeng-send-test.mjs
+
+# 只附加参考图、不发送（不消耗积分）
+node jimeng-send-test.mjs --attach-only --image "<IMAGE_PATH>"
+
+# 附加参考图并发送（会真实发送，可能消耗积分）
+node jimeng-send-test.mjs --image "<IMAGE_PATH>" "请查看我上传的参考图，只用文字描述图中最明显的颜色和形状。"
 
 # 也可以传入自己的提示词；JIMENG_EXPECT 是等待出现的关键词
 $env:JIMENG_EXPECT = "<EXPECTED_TEXT>"
@@ -49,11 +55,11 @@ node cdp-eval.mjs 9225 jimeng
 - 提交要点击 `button[aria-label="生成"]:not([disabled])`，不要点文本为「生成」的其它 tab/按钮。
 - 页面回复是异步的，要轮询页面文本；等待关键词、失败提示（「生成失败」「积分不足」）或超时，不要固定 sleep。
 - 这是 UI 自动化：DOM/aria 标签随页面版本变化会失效。先在只读模式下确认页面和输入框存在，再运行发送脚本。
-- 即梦网页 Agent 本身支持参考素材；但本目录脚本只发送文本提示词，不支持上传/拖拽参考图。参考图上传尚未实现、未验证。
+- 参考图用 CDP `Input.dispatchDragEvent` 拖到「提示词」编辑框，脚本会等待 `[data-content-generator-references] img` 数量增加；`--image` 可重复，本次只实测了单张 PNG。资产库「上传素材」走系统文件选择器，但此 Edge/CDP 的 `Page.fileChooserOpened` 不返回 `backendNodeId`，无法直接用 `DOM.setFileInputFiles`，所以采用拖拽路径。
 
 ## 验证状态
 
-作者环境历史记录（2026-12-19）曾验证网页 Agent 能返回探针回复，并产生积分消耗；本仓库只对脚本做了语法检查，未在当前即梦版本上重新跑真实发送。详见 [VERIFICATION.md](VERIFICATION.md) 与 [即梦接入文档](../../docs/agents/jimeng.md)。
+作者环境历史记录（2026-12-19）曾验证网页 Agent 能返回探针回复；本仓库在 2026-12-22 用 2 次真实发送验证了参考图读取与 `--image` 上传流程（两次均返回正确的测试图描述）。测试细节与超时说明见 [VERIFICATION.md](VERIFICATION.md) 与 [即梦接入文档](../../docs/agents/jimeng.md)。
 
 ## 安全
 
