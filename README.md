@@ -62,6 +62,17 @@
 
 > 桌面桥需要本机安装并登录对应 Agent；本仓库不提供账号、额度或绕过服务条款的能力。ACP 与 MCP 桥的配置都在各 Agent 文档里，先确认工具出现，再派第一张卡。
 
+## DSH 版本要求
+
+**重要。** `leader-orchestration` 的技能正文不绑定某个 DSH 小版本，但本仓库的桥和配置依赖 DSH 的 ACP 入口、profile 格式与权限预设 schema。**验证基线是 DSH `0.3.0-rc.4`（Windows，Node 24.22.3）；更低版本不要默认兼容。**
+
+- `@miorin/dsh-acp-agents@0.2.1`（`ask_acp`）：要求 DSH `>=0.3.0-alpha.1 <0.3.1-0`；旧 `dsh-acp-agents@1.0.0` 在 0.3.0 上已损坏。
+- `dsh-cursor-dev@0.12.16`（`cursor_code`）：要求 DSH `>=0.2.0-rc.1`，Node `^22.19.0 || >=24.0.0`。
+- 权限预设与 profile 配置：按 DSH `0.3.0-rc.4` 的 schema 核对；其他版本先查 schema。
+- `dsh-bridge-mcp`：没有 `engines.dsh` 硬门禁，但需要可用的 `dsh --profile acp`；本仓库只在 0.3.0-rc.4 上测试。
+
+升级 DSH 后，先确认 `dsh --version`，复核插件的 `engines.dsh` 与 profile，再跑一次最小 ACP/桥冒烟。完整约束见 [兼容矩阵](docs/compatibility.md)。
+
 ## 实际效果
 
 桥的集成测试（Windows，Node 24；全部使用假 ACP，不联网、不消耗额度）：

@@ -11,6 +11,21 @@
   - **未验证**：只有配置方式或推断，没有可引用的成功记录，不能当成可用。
 - 表中的 `<...>` 都是占位符，替换成你自己的值；不要把本机私有路径、账号、令牌写进公开文件。
 
+## DSH 版本约束
+
+**版本重要。** 技能正文相对独立，但桥与配置直接依赖 DSH 的 ACP 入口、profile 格式和权限预设 schema。本仓库的验证基线是 **DSH `0.3.0-rc.4`、Node `24.22.3`、Windows**；不要把这个基线外推到未测试的 DSH 小版本。
+
+| 项目 | 声明 / 核对结果 | 说明 |
+|---|---|---|
+| 本仓库基线 | DSH `0.3.0-rc.4`（`dsh --version`）；Node `24.22.3` | `dsh-bridge-mcp` 9/9（假 ACP）、权限预设 schema、profile 配置按此版本核对；豆包摘要关实收 |
+| `@miorin/dsh-acp-agents@0.2.1`（`ask_acp`） | `engines.dsh: >=0.3.0-alpha.1 <0.3.1-0` | 来自已安装包 `package.json`；不满足时不要安装；旧 `dsh-acp-agents@1.0.0` 在 0.3.0 上 `acp_delegate` 已损坏 |
+| `dsh-cursor-dev@0.12.16`（`cursor_code`） | `engines.dsh: >=0.2.0-rc.1`；`engines.node: ^22.19.0 \|\| >=24.0.0` | 来自已安装包 `package.json`；插件版本变化时重新核对 |
+| `@deepseek-ai/dsh-permission-presets` | 按 `0.3.0-rc.4` 的 `presets` / `defaultPreset` schema 核对 | 其他版本先看实际 schema；配置说明见 [权限与确认](permissions.md) |
+| `dsh-bridge-mcp` | 无 `engines.dsh` 硬门禁；验证基线 `0.3.0-rc.4` | 需要可用的 `dsh --profile acp`；其他 DSH 版本未复测 |
+| 可选 `dsh-leader-agent@0.12.0` | `engines.dsh: >=0.2.1-rc.2 <0.3.0-0 \|\| >=0.3.0-rc.2 <0.4.0`；Node `>=24.9.0` | 不在本仓库内；若使用，以它的 `package.json` 与上游说明为准 |
+
+升级 DSH 后：先跑 `dsh --version`，再核对每个已装插件的 `engines.dsh`，然后重跑 `dsh-bridge-mcp` 的 `npm test` 与一次最小 ACP/桥冒烟；权限预设字段有变化时先查 schema 再改 profile。范围声明来自插件 `package.json`，不等于每个版本组合都验证过。
+
 ## 总表
 
 | Agent | 传输 | DSH 入口或工具 | 方向 | 前提 | 当前验证状态与限制 |
