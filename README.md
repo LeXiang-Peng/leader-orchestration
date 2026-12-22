@@ -178,5 +178,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\
 ## License
 
 [MIT](LICENSE)。第三方组件的版权与许可见 [`NOTICE.md`](NOTICE.md)。
-
-README 的结构参考了 [lintGuard](https://github.com/LeXiang-Peng/lintGuard/blob/main/README.md)：先讲价值，再给最短路径、真实输出和边界。
