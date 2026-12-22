@@ -65,14 +65,14 @@
 
 ## DSH 版本要求
 
-**重要。** `leader-orchestration` 的技能正文不绑定某个 DSH 小版本，但本仓库的桥和配置依赖 DSH 的 ACP 入口、profile 格式与权限预设 schema。**验证基线是 DSH `0.3.0-rc.4`（Windows，Node 24.22.3）；更低版本不要默认兼容。**
+**请先看这一句：** 本仓库按 DSH **0.3.0-rc.4** 验证；低于此版本不保证兼容。
 
-- `@miorin/dsh-acp-agents@0.2.1`（`ask_acp`）：要求 DSH `>=0.3.0-alpha.1 <0.3.1-0`；旧 `dsh-acp-agents@1.0.0` 在 0.3.0 上已损坏。
-- `dsh-cursor-dev@0.12.16`（`cursor_code`）：要求 DSH `>=0.2.0-rc.1`，Node `^22.19.0 || >=24.0.0`。
-- 权限预设与 profile 配置：按 DSH `0.3.0-rc.4` 的 schema 核对；其他版本先查 schema。
-- `dsh-bridge-mcp`：没有 `engines.dsh` 硬门禁，但需要可用的 `dsh --profile acp`；本仓库只在 0.3.0-rc.4 上测试。
+- 通用 ACP 通道（ask_acp）：需要 DSH 0.3.0-alpha.1 到 0.3.1 之前；旧的 1.0.0 插件在 0.3.0 上已损坏。
+- Cursor 专用通道（cursor_code）：需要 DSH 0.2.0-rc.1 以上，Node 22.19 以上或 24 以上。
+- 权限预设与 profile 配置：按 DSH 0.3.0-rc.4 的格式核对；其他版本请先查实际配置格式。
+- 桥接服务（dsh-bridge-mcp）：没有 DSH 版本硬限制，但需要可用的 dsh --profile acp；本仓库只在 0.3.0-rc.4 上测试。
 
-升级 DSH 后，先确认 `dsh --version`，复核插件的 `engines.dsh` 与 profile，再跑一次最小 ACP/桥冒烟。完整约束见 [兼容矩阵](docs/compatibility.md)。
+升级 DSH 后，先确认 dsh --version，再跑一次最小验证。完整版本范围见 [兼容矩阵](docs/compatibility.md)。
 
 ## 实际效果
 
