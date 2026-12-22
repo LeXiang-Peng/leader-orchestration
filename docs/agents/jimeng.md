@@ -39,7 +39,10 @@ node jimeng-send-test.mjs --attach-only --image "<IMAGE_PATH>"
 # 4. 附加参考图并发送（会真实发送，可能消耗积分）
 node jimeng-send-test.mjs --image "<IMAGE_PATH>" "请查看我上传的参考图，只用文字描述图中最明显的颜色和形状。"
 
-# 5. 只读诊断页面状态
+# 5. 多张参考图：重复 --image
+node jimeng-send-test.mjs --image "<IMAGE_A>" --image "<IMAGE_B>" "请查看我上传的两张参考图，分别描述。"
+
+# 6. 只读诊断页面状态
 node cdp-eval.mjs 9225 jimeng
 ```
 
@@ -57,15 +60,16 @@ node cdp-eval.mjs 9225 jimeng
 ## 参考图 / 参考素材
 
 - **即梦网页 Agent 本身支持参考素材**：官方[《即梦网页版产品手册》](https://jimeng.jianying.com/tutorials/web-manual)的「Agent 创作」说明可以把想法、脚本或参考素材发给 Agent；对话生成也支持提供参考素材。具体入口、可用数量和模型限制随页面版本变化，以当前页面为准。
-- **当前脚本已支持参考图**：`jimeng-send-test.mjs --image <path>` 用 CDP `Input.dispatchDragEvent` 把本地图片拖到「提示词」编辑框，等待 `[data-content-generator-references] img` 数量增加后再继续；`--attach-only` 只附加不发送。`--image` 可重复，但本次只实测了单张 PNG。
+- **当前脚本已支持多张参考图**：`jimeng-send-test.mjs --image <path>` 用 CDP `Input.dispatchDragEvent` 把本地图片逐张拖到「提示词」编辑框，等待 `[data-content-generator-references] img` 数量增加后再继续；`--attach-only` 只附加不发送。已实测 1/2/3 张 PNG。
 - **实现备注**：资产库里的「上传素材」会走系统文件选择器，但本机 Edge/CDP 的 `Page.fileChooserOpened` 不返回 `backendNodeId`，无法直接 `DOM.setFileInputFiles`；因此改用原生拖拽事件。即梦页面没有常驻的 `input[type=file]`。
 
 ## 验证状态
 
 - **作者环境历史验证（2026-12-19）**：曾通过专用 Edge 进入 Agent 模式、提交文本探针并收到回复；历史记录显示产生过积分消耗。
-- **本仓库实测（2026-12-22，2 次真实发送，已用完）**：测试 1 在已附加测试图后发送提示词，页面正确描述出橙色圆形、蓝色边框、米色背景；测试 2 用 `--image` 从空 composer 附加测试图再发送，页面正确描述出米白背景、蓝色正方形边框、橙红色圆形及底部文字。两次均产生积分消耗。
-- **测试细节**：测试 2 中 `JIMENG_EXPECT=橙色` 没有匹配回复里的「橙红色」，脚本等待 120 秒后超时退出，但页面回复已出现；实际使用时请选择回复中会出现的词，或查看脚本输出的 `tail`。测试用图为合成图 `jimeng-ref-test.png`，未保存页面原文、workspace ID、账号或截图。
-- **未验证**：多张参考图、JPG/WebP、取消、并发、长时间运行和页面改版后的选择器恢复。
+- **本仓库单图实测（2026-12-22，2 次真实发送）**：测试 1 在已附加测试图后发送，页面正确描述出橙色圆形、蓝色边框、米色背景；测试 2 用 `--image` 从空 composer 附加并发送，页面正确描述出米白背景、蓝色正方形边框、橙红色圆形及底部文字。两次均产生积分消耗。
+- **本仓库多图实测（2026-12-22，第二批 2 次真实发送）**：`--attach-only` 两张附加成功（`attachedImages: 2`）；两张参考图发送后页面分别正确描述 REF A（橙红圆形、深蓝方框、米白底）与 REF B（黄色三角形、红色竖条、深墨绿底）；三张参考图成功附加并提交，页面显示 `1 / 1 生成完成`，结果以图片呈现，`JIMENG_EXPECT=菱形` 未匹配到文字并超时。两次均产生积分消耗。
+- **测试细节**：`JIMENG_EXPECT` 应与回复措辞匹配，或查看输出 `tail`；三张图那次结果是图片而不是文字描述。测试用图为合成图，未保存页面原文、workspace ID、账号或截图。
+- **未验证**：JPG/WebP、4 张及以上、上传失败/重试、取消、并发、长时间运行和页面改版后的选择器恢复。
 
 ## 隐私与限制
 
