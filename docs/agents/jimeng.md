@@ -4,7 +4,7 @@
 
 可运行脚本与最小说明见 [`bridges/jimeng-web/`](../../bridges/jimeng-web/README.md)。
 
-> **Leader 使用门禁：** 先问 Boss `1. 有参考图` / `2. 无参考图`；有图须 Boss 提供并确认无误；无图优先纯文字，确需参考图才让豆包生成；真实发送前先 `--attach-only` 验证并设发送次数上限。详见技能 `references/members.md` 的「即梦参考图门禁」。
+> **Leader 使用门禁：** 先问 Boss `1. 有参考图` / `2. 无参考图`；有图须 Boss 提供并确认无误；无图先确认纯文字能否准确满足验收，不能或确需参考图才让豆包生成。先保证准确，再选更经济的方式；真实发送前先 `--attach-only` 验证并设发送次数上限。详见技能 `references/members.md` 的「即梦参考图门禁」。
 
 ## 前提
 

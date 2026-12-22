@@ -34,6 +34,7 @@ const requiredFiles = [
   'skills/leader-orchestration/scripts/validate-skill.ps1',
   'skills/leader-orchestration/snapshots/v3.0/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.1/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.2/SKILL.md',
   'bridges/dsh-doubao/index.js',
   'bridges/dsh-doubao/package.json',
   'bridges/dsh-doubao/README.md',

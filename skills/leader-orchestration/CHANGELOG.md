@@ -1,8 +1,21 @@
 # leader-orchestration 变更记录
 
-版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0` 与当前 `v3.1` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1` 与当前 `v3.2` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
 
-## v3.1（当前）
+## v3.2（当前）
+
+父版本 v3.1｜模式 feedback
+
+### 关键变更
+
+- **表达修正：先保证准确，再保证经济性。** 即梦门禁改为先确认目标、验收、参考图/提示词足以准确满足要求，再在可行方案中选更经济的方式；不能为省钱牺牲准确性。
+- 主文件硬约束/§4/§13、`members.md`、`context-and-budget.md` 与即梦接入说明同步措辞；流程、Boss 二选一、参考图确认、豆包生成和成本控制不变。
+
+### 验证
+
+- `scripts/validate-skill.ps1`：frontmatter、相对链接、§ 引用、`v3.2` 快照一致性。
+
+## v3.1
 
 父版本 v3.0｜模式 feedback
 
