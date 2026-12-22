@@ -12,7 +12,7 @@
 4. 网络检索、通用问答、文案：豆包。
 5. 跨应用操作、本机文件任务：Marvis（实验性）。
 6. 画布、节点、短剧、图像视频：Toonflow；内置 Agent 用 `providerId:"deepseek"`、`modelId:"deepseek-flash"`。
-7. 图片/视频生成、创意策划：即梦 Agent（网页模式，专用 Edge CDP 9225）。
+7. 图片/视频生成、创意策划：即梦 Agent（网页模式，专用 Edge CDP 9225）；使用前先过下方「即梦参考图门禁」。
 8. 一次性委派：`ask_acp`（`cursor-agent` / `deepseek-harness`）。
 
 豆包另承担两个固定辅助职责：**每次 leader 命令的摘要**、**不能自维护成员所属职能任务页的代拟**。它是辅助角色，不因此成为任务 owner。
@@ -28,9 +28,21 @@
 | OpenCode | 备选编码：单文件改动、脚本、快速验证（可无头 CLI）；不接大型重构 | `mcp__dshbridge__send_message(to:"opencode")`（提醒 `check_inbox`）；或 `opencode-cli run` | 本技能 `scripts/start-member.ps1 -Member opencode`；`mcp__dshbridge__list_agents` 看 online | OpenCode 账号；信箱拉取式；每个项目的 MCP 实例都注册为 `opencode`；认证与模型用 `opencode-cli auth list` / `models` 现场探测 |
 | Qoder CN | 桌面 IDE 编码：多文件实现、跑测试、需 GUI 交互的任务；不接无人值守/纯 CLI | `mcp__dshbridge__send_message(to:"qoder")`（提醒 `check_inbox`） | 本技能 `scripts/start-member.ps1 -Member qoder`；`mcp__dshbridge__list_agents` 看 online | Qoder CN 账号；无 CLI，需 GUI 会话；工具调用在界面弹确认 |
 | Toonflow | 画布/节点编排、短剧、图像视频生成；不接通用编码/文件整理 | `mcp__toonflow__*`（先 `getAppState`） | 保持 Toonflow 运行（MCP 10588）；关闭后从 Toonflow 安装目录的 `startupLauncher.exe` 启动 | 默认 provider 无额度时用 DeepSeek 自定义供应商 `deepseek`（`deepseek-flash` / `deepseek-v4-pro`）；工具缺失时重载 `dsh-toonflow-mcp`；`openProject` 的 target 只传 `connectionId` |
-| 即梦 Agent | 图片/视频生成、创意策划（网页 Agent，消耗积分）；不接编码/本机文件 | 专用 Edge CDP 9225 + `jimeng-enter-agent.mjs` / `jimeng-send-test.mjs` / `cdp-eval.mjs` | 专用 Edge：`--remote-debugging-port=9225 --user-data-dir=<EDGE_PROFILE_DIR>`（独立配置目录，不写死本机路径）；登录由用户在页面完成 | 官方 CLI 受会员限制；首页数秒后跳转，需立即点「Agent 模式」；输入框 `[contenteditable="true"][aria-label="提示词"]`，提交 `button[aria-label="生成"]`；**不能维护任务页，走豆包代拟其所属职能任务页（如美术）** |
+| 即梦 Agent | 图片/视频生成、创意策划（网页 Agent，按页面实际扣费/消耗积分）；不接编码/本机文件 | 专用 Edge CDP 9225 + `jimeng-enter-agent.mjs` / `jimeng-send-test.mjs`（`--image` 可重复；`--attach-only` 只验证附加） / `cdp-eval.mjs` | 专用 Edge：`--remote-debugging-port=9225 --user-data-dir=<EDGE_PROFILE_DIR>`（独立配置目录，不写死本机路径）；登录由用户在页面完成 | **使用前必过下方「即梦参考图门禁」**；官方 CLI 受会员限制；首页数秒后跳转，需立即点「Agent 模式」；输入框 `[contenteditable="true"][aria-label="提示词"]`，提交 `button[aria-label="生成"]`；**不能维护任务页，走豆包代拟其所属职能任务页（如美术）** |
 | DSH worker | 项目内实现、审查、调研（挂卡常驻可续跑）；不接跨项目/未注册项目 | `create_card` / `spawn_worker` / `message_worker` / `read_worker_session` / `list_workers` / `list_worker_models` | 仅已注册项目的 leader 会话（主文件「开工快照与派前检查」） | DSH 模型额度；完成自动唤醒，不空等 `wait_agent` |
 | ACP（`ask_acp`） | 一次性委派已装 ACP Agent（cursor-agent / deepseek-harness）做编码、调研、审查；不接多轮追问（同 profile 重派） | `ask_acp`（profile `cursor-agent` / `deepseek-harness`）；UI ACP 面板多轮 | `ask_acp` 拉起子进程 | 只接入已配置且信任的 profile；一次问答不能 follow-up，追问用同 profile 重新委派；permission/sessionPermission `allow` |
+
+### 即梦参考图门禁（先问 Boss，再选最经济模式）
+
+使用即梦网页 Agent 前，leader 必须先完成本门禁；未完成不发送、不预生成参考图。
+
+1. **先问 Boss（`ask_user_question`）**：给两个选项 `1. 有参考图` / `2. 无参考图`。Boss 已在本轮明确回答时，可复述确认而不重复问；不得替 Boss 选。
+2. **有参考图**：请 Boss 提供图片/路径；收到后复述文件清单、用途与张数，等 Boss 明确「确认无误」后才开工；确认前不发送。之后按最经济模式使用，不额外加图。
+3. **无参考图**：
+   - 纯文字足够 → 只用纯文字，不生成、不附加参考图。
+   - 确需参考图（如角色一致性、构图/风格约束）→ 可让豆包生成参考图用于参考；leader 先核对内容、尺寸与文件可读性，并记录来源为「豆包生成」，不得写成 Boss 提供。
+4. **成本与验证**：真实发送按页面实际扣费（可能消耗积分）；先用 `jimeng-send-test.mjs --attach-only --image <path>` 只验证参考图附加，不提交提示词；再设发送次数/预算上限。同一失败不反复重试，到限即停并回报 Boss。
+5. **任务页记录**：Boss 选择（有/无参考图）、参考图来源与张数、确认状态、模式（纯文字/文字+参考图）、发送次数/预算、未验证项。缺 Boss 选择或 Boss 提供图未确认 → 不启动即梦。
 
 **信箱（OpenCode / Qoder CN）**：`mcp__dshbridge__list_agents` 看在线，`send_message` 投递，`wait_for_messages` / `check_inbox` 收回复。信箱是拉取模型：消息只入收件箱，不推送唤醒，必须让对方在会话里 `check_inbox`。
 

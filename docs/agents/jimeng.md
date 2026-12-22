@@ -4,6 +4,8 @@
 
 可运行脚本与最小说明见 [`bridges/jimeng-web/`](../../bridges/jimeng-web/README.md)。
 
+> **Leader 使用门禁：** 先问 Boss `1. 有参考图` / `2. 无参考图`；有图须 Boss 提供并确认无误；无图优先纯文字，确需参考图才让豆包生成；真实发送前先 `--attach-only` 验证并设发送次数上限。详见技能 `references/members.md` 的「即梦参考图门禁」。
+
 ## 前提
 
 - Windows；已安装 Microsoft Edge 并能在该浏览器登录即梦。
