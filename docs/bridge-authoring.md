@@ -325,7 +325,20 @@ export function inbox(me) {
 - 用 CDP 控制应用 = 本机任何进程都能完全控制它：只在测试账号/测试会话里用，不用时关闭或下次不带调试参数启动。
 - 不要让模型自由生成 `Runtime.evaluate` 表达式；不要读取/记录 Cookie、localStorage 里的令牌、账号信息、截图中的账号界面。
 
-### 6.1 做成 DSH 插件（最小壳）
+### 6.1 案例：即梦网页 Agent（可复用的方法）
+
+即梦只有网页 Agent 可用（官方 CLI 受会员限制）；连接器是独立 Node/CDP 脚本，不是 DSH 插件。完整代码见 [`bridges/jimeng-web/`](../bridges/jimeng-web/README.md)，操作与限制见 [即梦接入说明](agents/jimeng.md)。可复用的是以下做法，不是它的 URL、端口或选择器。
+
+- **入口是动态的**：单页应用的入口只短暂出现，用短间隔轮询**可见**元素，找到立即点击；不要只等固定 sleep。
+- **输入用受信任事件**：Tiptap/ProseMirror 编辑区先聚焦、折叠光标，再用 CDP `Input.insertText`；不要写 `innerText` 或 `value`。
+- **只点对的那个提交按钮**：页面可能有多个文本为「生成」的按钮/标签；按 `aria-label="生成"` + 可见 + 非 disabled 选中。找不到就报错，不猜。
+- **回复匹配要有基线**：发送前先记录期望词在页面中出现的次数（prompt 自身可能包含它）；发送后只在次数增加时判成功，不要用 `text.includes(expected)` 直接判。超时返回“未确认完成”和最后一段页面文本。
+- **附件上传不能只押一种方式**：文件选择器拿不到 `backendNodeId` 时，用 CDP `Input.dispatchDragEvent` 把文件拖入编辑框，并轮询参考图节点/缩略图数量增加；数量没变就不提交。
+- **先 `--attach-only`，再发送**：只附加不提交，验证附件路径；费用敏感 Agent 另设发送次数上限，不把超时或关键词未命中当成成功。
+
+验证边界也要写：本仓库实测过 2 次单图 + 2 次多图发送；单图与两张图返回正确描述，三张图生成完成但回复是图片，自动关键词断言超时。另一次预期词 `橙色` 没匹配回复里的「橙红色」，页面回复已出现但脚本超时——这是断言词问题，不是连接失败。
+
+### 6.2 做成 DSH 插件（最小壳）
 
 参考 [`bridges/dsh-doubao/`](../bridges/dsh-doubao/)（最小可用 CDP 插件）与 [`bridges/dsh-wb/`](../bridges/dsh-wb/)（带 client 面板）：
 
