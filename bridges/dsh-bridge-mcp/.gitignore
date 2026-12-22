@@ -1,0 +1,5 @@
+node_modules/
+test/.test-home/
+.test-home/
+*.log
+*.tmp

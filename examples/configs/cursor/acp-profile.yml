@@ -1,0 +1,19 @@
+# @miorin/dsh-acp-agents 0.2.1 — 在 DSH profile 的 cordis.patch.yml 中按 id 覆盖/追加。
+# 所有 <...> 都是占位符：替换成你自己的绝对路径，不要把本机私有路径提交到仓库。
+#
+# Windows 上 DSH 宿主的 subprocess 不解析裸命令名：必须用 cmd.exe 包装 .cmd 垫片。
+# Cursor 的 ACP 首次 session/new 必须带 --trust acp，否则返回 -32600 Workspace Trust Required。
+- id: dsh-acp-agents
+  name: "@miorin/dsh-acp-agents"
+  config:
+    toolName: ask_acp
+    profiles:
+      - id: cursor-agent
+        label: Cursor Agent
+        command: '<CMD_EXE>'   # 例如 <SystemRoot>\System32\cmd.exe
+        args: ['/d', '/c', '<CURSOR_AGENT_CMD>', '--trust', 'acp']
+        # 单次委派（ask_acp）与交互式 ACP 面板的权限策略。
+        # 模板取保守默认；只有信任该 Agent 且明确接受后果时才显式改成 allow。
+        # 作者环境历史验证时两者都是 allow。
+        permission: reject
+        sessionPermission: ask

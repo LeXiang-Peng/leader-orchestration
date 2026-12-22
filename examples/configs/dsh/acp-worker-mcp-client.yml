@@ -1,0 +1,14 @@
+# DSH acp profile（<DSH_HOME>/profiles/acp/cordis.patch.yml）：
+# 给 ACP worker 加 MCP client，信箱身份为 dsh-worker，避免与 Desktop 的 dsh 重名。
+# 运行中的 ACP worker 只在启动时读 profile：改完要等空闲退出或重启 worker。
+- insert:
+    - id: mcp-dshbridge
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: dshbridge
+        transport: stdio
+        command: '<NODE_EXE>'
+        args: ['<REPO_ROOT>/bridges/dsh-bridge-mcp/server.js', '--agent', 'dsh-worker']
+        toolCallTimeoutMs: 900000
+        startupTimeoutMs: 30000
+        toolLoading: eager

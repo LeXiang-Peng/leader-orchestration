@@ -1,0 +1,24 @@
+# Template: headless overlay for testing the dsh-bridge MCP client with an isolated bridge home.
+# Replace <NODE_EXE> and <REPO_ROOT> with your local absolute paths before use.
+# `npm test` does not read this file (it uses test/fake-acp.js).
+- insert:
+    - id: mcp-dshbridge
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: dshbridge
+        transport: stdio
+        command: '<NODE_EXE>'
+        args: ['<REPO_ROOT>\bridges\dsh-bridge-mcp\server.js', '--agent', 'dsh']
+        env:
+          DSH_BRIDGE_HOME: '<REPO_ROOT>\bridges\dsh-bridge-mcp\test\.test-home'
+        toolCallTimeoutMs: 900000
+        startupTimeoutMs: 30000
+        toolLoading: eager
+- id: credentials
+  disabled: false
+- id: deepseek-account
+  disabled: false
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-flash

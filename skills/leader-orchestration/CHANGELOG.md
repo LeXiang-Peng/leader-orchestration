@@ -1,0 +1,28 @@
+# leader-orchestration 变更记录
+
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留当前版本 `v3.0` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+
+## v3.0（当前）
+
+父版本 v2.2｜模式 research
+
+### 关键变更
+
+- **分页式工作清单**：每个职能一份逻辑清单 = 职能索引 `worklists/<function>.md` + 任务页 `worklists/<function>/<T-id>.md` + 季度冷归档 `worklists/<function>/archive/<YYYY-QN>/`；索引 ≤60 行/4KB、任务页 ≤40 行/3KB、归档 ≤100 行/8KB。
+- **项目边界卡**：新增 `worklists/BOUNDARIES.md`（≤30 行），固定 B-1 目标/非目标、B-2 授权与红线、B-3 写域/共享资源、B-4 验收底线、B-5 变更规则；所有成员开工必读，仅 leader 维护。
+- **任务页 = 任务包 + 工作清单块**：契约与当前状态快照合一，一页一写者；旧细节压成证据指针，不再累积流水账。
+- **只读相关内容协议**：成员默认只读边界卡、自己的任务页与依赖页被指向的 `## 交接`/`## 当前状态` 段；跳过无关索引、任务页、归档与日志。
+- **可增长文件治理**：为工作清单、`AGENTS.md`/`LEADER.md`/`SLOTS.md`、`runs/<task-id>.md`、证据/日志、交接/回报设默认预算与分页归档规则。
+- **领导与审查能力**：新增 `references/leadership-and-review.md`，覆盖 commander's intent、授权、教练、决策、风险、复盘，以及 R0/R1/R2 风险分级、独立 verifier、多视角审查、blocker/major/minor/nit 发现分级与复审闭环。
+- **模板与恢复更新**：`templates.md`、`recovery.md`、`members.md`、`context-and-budget.md` 同步新模型（边界卡、任务页超限、摘要降级、审查争议等）。
+- **校验脚本**：新增 `scripts/validate-skill.ps1`（frontmatter、相对链接、§ 引用、meta.json、快照一致性）与 `scripts/check-worklist.ps1`（边界卡、索引、任务页、归档的必填项与预算）。
+- **开源整理**：移除个人路径、账号与内部流水，`scripts/start-member.ps1` 改为可配置路径；保留控制协议与可复用规则。
+
+### 升级提示
+
+- 从 v2.2 升级：先建 `worklists/BOUNDARIES.md`，再按 `references/worklist.md` 的「存量迁移」把旧的职能单文件清单拆成索引 + 任务页 + 季度归档；只压缩，不丢关键事实与证据指针。
+
+### 验证
+
+- 在技能目录运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\validate-skill.ps1`：通过 frontmatter、相对链接、§ 引用与 v3.0 快照一致性校验。
+- `scripts/check-worklist.ps1` 只做结构/预算校验，不判断内容质量；真实多 Agent 场景的规则效果需在使用中验证。

@@ -1,0 +1,5 @@
+{
+  "task": "继续处理刚才的任务：检查纯空格密码的边界情况，必要时修正并验证。",
+  "sessionLabel": "login-validation",
+  "continueSession": true
+}

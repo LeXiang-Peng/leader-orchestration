@@ -1,0 +1,27 @@
+{
+  "sync": {
+    "prompt": "只回复：DSH worker 已收到任务。",
+    "cwd": "<REPO_ROOT>",
+    "wait": true,
+    "timeout_seconds": 120
+  },
+  "async": {
+    "prompt": "阅读 <REPO_ROOT>/README.md，返回三条要点。",
+    "cwd": "<REPO_ROOT>",
+    "wait": false,
+    "timeout_seconds": 600
+  },
+  "poll": {
+    "job_id": "<JOB_ID>",
+    "wait_seconds": 60
+  },
+  "cancel": {
+    "job_id": "<JOB_ID>"
+  },
+  "continue": {
+    "prompt": "继续上一轮的结论，补充验证步骤。",
+    "session_id": "<SESSION_ID>",
+    "wait": true,
+    "timeout_seconds": 300
+  }
+}

@@ -1,0 +1,13 @@
+# dsh-cursor-dev 0.12.16 — 可选：在 DSH profile 的 cordis.patch.yml 中按 id 覆盖插件配置。
+# 安装：在 DSH 插件管理里安装 dsh-cursor-dev，或 `dsh plugin add dsh-cursor-dev`。
+# 不写这段也可以：插件会按 PATH 与常见安装目录自动探测 Cursor CLI。
+- id: dsh-cursor-dev
+  name: dsh-cursor-dev
+  config:
+    # 留空 = 自动探测。可填可启动的二进制、安装根目录、agent.cmd 垫片，
+    # 或形如 "<NODE_EXE> <CURSOR_CLI_JS>" 的 node 启动串。
+    command: '<CURSOR_AGENT_CMD>'
+    maxConcurrentRuns: 3     # 仅 CLI 传输生效：不同会话可并行，同一会话串行；ACP 全局串行
+    maxLiveSessions: 3
+    sessionIdleMinutes: 15
+    maxChildDepth: 2         # 0 禁止 Cursor 子会话；1 只允许顶层；2 允许子代理再调一层

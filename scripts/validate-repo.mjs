@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/**
+ * Repository structure and Markdown link validation.
+ *
+ * Usage: node scripts/validate-repo.mjs [--root .]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import process from 'node:process';
+
+const args = process.argv.slice(2);
+let root = process.cwd();
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] === '--root' && args[i + 1]) root = path.resolve(args[++i]);
+}
+
+const errors = [];
+const requiredFiles = [
+  'README.md',
+  'LICENSE',
+  'NOTICE.md',
+  '.gitignore',
+  '.github/workflows/validate.yml',
+  'skills/leader-orchestration/SKILL.md',
+  'skills/leader-orchestration/CHANGELOG.md',
+  'skills/leader-orchestration/references/context-and-budget.md',
+  'skills/leader-orchestration/references/leadership-and-review.md',
+  'skills/leader-orchestration/references/members.md',
+  'skills/leader-orchestration/references/recovery.md',
+  'skills/leader-orchestration/references/templates.md',
+  'skills/leader-orchestration/references/worklist.md',
+  'skills/leader-orchestration/scripts/check-worklist.ps1',
+  'skills/leader-orchestration/scripts/start-member.ps1',
+  'skills/leader-orchestration/scripts/validate-skill.ps1',
+  'skills/leader-orchestration/snapshots/v3.0/SKILL.md',
+  'bridges/dsh-doubao/index.js',
+  'bridges/dsh-doubao/package.json',
+  'bridges/dsh-doubao/README.md',
+  'bridges/dsh-doubao/LICENSE',
+  'bridges/dsh-marvis/index.js',
+  'bridges/dsh-marvis/package.json',
+  'bridges/dsh-marvis/README.md',
+  'bridges/dsh-marvis/LICENSE',
+  'bridges/dsh-wb/index.js',
+  'bridges/dsh-wb/client.js',
+  'bridges/dsh-wb/package.json',
+  'bridges/dsh-wb/LICENSE',
+  'bridges/dsh-bridge-mcp/server.js',
+  'bridges/dsh-bridge-mcp/package.json',
+  'bridges/dsh-bridge-mcp/README.md',
+  'bridges/dsh-bridge-mcp/LICENSE',
+  'bridges/dsh-bridge-mcp/VERIFICATION.md',
+  'docs/compatibility.md',
+  'docs/bridge-authoring.md',
+  'docs/architecture.md',
+  'docs/permissions.md',
+  'docs/agents/doubao.md',
+  'docs/agents/marvis.md',
+  'docs/agents/workbuddy.md',
+  'docs/agents/cursor.md',
+  'docs/agents/opencode.md',
+  'docs/agents/qoder-cn.md',
+  'docs/agents/dsh.md',
+];
+
+for (const rel of requiredFiles) {
+  const full = path.join(root, rel);
+  if (!fs.existsSync(full)) errors.push(`missing required file: ${rel}`);
+}
+
+const skipDirs = new Set(['.git', 'node_modules', '_control', '.leader', 'coverage', '.cache', '.dsh-bridge']);
+const mdFiles = [];
+const jsonFiles = [];
+
+function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      if (skipDirs.has(entry.name)) continue;
+      walk(path.join(dir, entry.name));
+    } else if (entry.isFile()) {
+      const full = path.join(dir, entry.name);
+      if (entry.name.toLowerCase().endsWith('.md')) mdFiles.push(full);
+      if (entry.name.toLowerCase().endsWith('.json')) jsonFiles.push(full);
+    }
+  }
+}
+
+walk(root);
+
+for (const file of jsonFiles) {
+  try {
+    JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    errors.push(`invalid JSON: ${path.relative(root, file)} (${error.message})`);
+  }
+}
+
+const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
+for (const file of mdFiles) {
+  const text = fs.readFileSync(file, 'utf8');
+  const lines = text.split(/\r?\n/);
+  let inFence = false;
+  lines.forEach((line, idx) => {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) return;
+    const prose = line.replace(/`[^`]*`/g, '');
+    for (const m of prose.matchAll(linkRe)) {
+      let target = m[1].trim();
+      if (target.startsWith('<') && target.endsWith('>')) target = target.slice(1, -1);
+      if (!target || /^(?:https?:|mailto:|#)/i.test(target)) continue;
+      const targetPath = target.split('#')[0].trim();
+      if (!targetPath) continue;
+      if (/[<>{}]/.test(targetPath)) {
+        errors.push(`placeholder link: ${path.relative(root, file)}:${idx + 1} -> ${target}`);
+        continue;
+      }
+      let decoded = targetPath;
+      try { decoded = decodeURIComponent(targetPath); } catch { /* keep raw */ }
+      const resolved = path.resolve(path.dirname(file), decoded);
+      if (!fs.existsSync(resolved)) {
+        errors.push(`broken link: ${path.relative(root, file)}:${idx + 1} -> ${target}`);
+      }
+    }
+  });
+}
+
+for (const dir of ['examples/configs/qoder-cn', 'examples/configs/opencode', 'examples/configs/cursor', 'examples/configs/dsh']) {
+  const full = path.join(root, dir);
+  if (!fs.existsSync(full) || fs.readdirSync(full).length === 0) {
+    errors.push(`missing or empty config example directory: ${dir}`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error(`FAIL: ${errors.length} repository validation error(s)`);
+  for (const error of errors) console.error(`  ${error}`);
+  process.exit(1);
+}
+
+console.log(`PASS: ${requiredFiles.length} required files, ${mdFiles.length} markdown files, ${jsonFiles.length} JSON files checked`);

@@ -1,0 +1,31 @@
+{
+  "name": "dsh-marvis",
+  "version": "0.1.0",
+  "description": "Drive the local Tencent Marvis desktop client over CDP from DeepSeek Harness.",
+  "type": "module",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "marvis",
+    "cdp",
+    "automation"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

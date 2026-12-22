@@ -1,0 +1,19 @@
+{
+  "name": "dsh-bridge-mcp",
+  "version": "1.0.0",
+  "description": "MCP bridge between agents (Qoder CN, OpenCode) and DeepSeek Harness (dsh): ACP calls to dsh plus a shared agent mailbox.",
+  "license": "MIT",
+  "private": true,
+  "main": "server.js",
+  "bin": {
+    "dsh-bridge-mcp": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/run-tests.js",
+    "test:real": "node test/real-acp.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,39 @@
+# Internal orchestration notes and scratch state
+_control/
+.leader/
+
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+.cache/
+coverage/
+*.log
+*.tmp
+*.bak
+*.bak-*
+
+# Local bridge state
+.dsh-bridge/
+test/.test-home/
+test/.tmp/
+
+# Secrets and local overrides
+.env
+.env.*
+*.local
+*.local.*
+credentials.json
+auth.json
+cookies*.json
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Build output
+dist/
+out/
+*.tgz

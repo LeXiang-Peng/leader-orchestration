@@ -1,0 +1,5 @@
+# dsh-doubao bundle: one plugin row, config optional.
+- insert:
+    - id: dsh-doubao
+      name: dsh-doubao
+      config: {}

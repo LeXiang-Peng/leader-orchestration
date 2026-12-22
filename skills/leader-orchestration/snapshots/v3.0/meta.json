@@ -1,0 +1,19 @@
+{
+  "version": "v3.0",
+  "parent_version": "v2.2",
+  "mode": "research",
+  "source": "public agent-orchestration best practices + task requirements",
+  "trigger": "工作清单随任务增长而膨胀，需要让后来者只读相关内容；明确项目边界与红线；治理所有 agent 读取的可增长文件；增强领导与审查能力；精炼技能且不破坏既有能力",
+  "changes": [
+    "工作清单升级为分页式：职能索引 + 按任务的任务页 + 季度冷归档；逻辑仍每个职能一份，按任务不按成员",
+    "新增项目边界卡 worklists/BOUNDARIES.md（B-1..B-5），所有成员开工必读；任务页引用相关条并补任务专属禁区",
+    "任务页 = 任务包 + 工作清单块（契约 + 当前状态快照，≤40 行/3KB）；索引 ≤60 行、归档 ≤100 行；索引/归档/边界卡仅 leader 写",
+    "只读相关内容协议：成员默认读边界卡 + 本任务页 + 依赖页被指向段；跳过无关索引/任务/归档/日志",
+    "可增长文件治理：为工作清单、AGENTS/LEADER/SLOTS、运行台账、证据/日志、交接/回报设默认预算与分页归档规则",
+    "新增 references/leadership-and-review.md：领导方法（意图、授权、教练、决策、风险、复盘）与审查方法（风险分级、独立验证、多视角、发现分级、复审）",
+    "更新 templates.md、recovery.md、members.md、context-and-budget.md 以匹配新模型",
+    "新增 scripts/validate-skill.ps1 与 scripts/check-worklist.ps1 校验技能与项目工作清单",
+    "主文件保留全部既有编排能力并新增边界/文件治理/领导/审查能力；公开包只保留 v3.0 当前快照并完成脱敏"
+  ],
+  "timestamp": "2026-12-22T17:48:12+08:00"
+}

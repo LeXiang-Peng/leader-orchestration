@@ -1,0 +1,5 @@
+# dsh-marvis bundle: one plugin row, config optional.
+- insert:
+    - id: dsh-marvis
+      name: dsh-marvis
+      config: {}

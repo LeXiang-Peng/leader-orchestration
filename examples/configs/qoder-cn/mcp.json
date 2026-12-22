@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "dshbridge": {
+      "command": "<NODE_EXE>",
+      "args": ["<REPO_ROOT>\\bridges\\dsh-bridge-mcp\\server.js", "--agent", "qoder"],
+      "timeout": 900000
+    }
+  }
+}

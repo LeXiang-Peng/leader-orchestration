@@ -1,0 +1,7 @@
+{
+  "task": "修复登录表单的空密码校验，沿用项目现有交互风格。",
+  "contextFiles": ["src/login.ts", "test/login.test.ts"],
+  "acceptance": "不改变公开接口；补充有意义的回归用例并运行相关测试。",
+  "sessionLabel": "login-validation",
+  "mode": "agent"
+}

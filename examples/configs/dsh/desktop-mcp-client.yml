@@ -1,0 +1,14 @@
+# DSH Desktop profile（<DSH_HOME>/profiles/desktop/cordis.patch.yml）：
+# 追加 dsh-bridge-mcp 的 MCP client，信箱身份为 dsh（Desktop 主会话）。
+# 追加后工具以 mcp__dshbridge__* 暴露；重启/重载 DSH 后生效。
+- insert:
+    - id: mcp-dshbridge
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: dshbridge
+        transport: stdio
+        command: '<NODE_EXE>'
+        args: ['<REPO_ROOT>/bridges/dsh-bridge-mcp/server.js', '--agent', 'dsh']
+        toolCallTimeoutMs: 900000
+        startupTimeoutMs: 30000
+        toolLoading: eager

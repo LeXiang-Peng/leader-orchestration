@@ -1,0 +1,15 @@
+{
+  "mcp": {
+    "servers": {
+      "dshbridge": {
+        "type": "local",
+        "command": [
+          "<NODE_EXE>",
+          "<REPO_ROOT>\\bridges\\dsh-bridge-mcp\\server.js",
+          "--agent",
+          "opencode"
+        ]
+      }
+    }
+  }
+}
