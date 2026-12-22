@@ -25,7 +25,7 @@
 - **边界卡 + 分页工作清单** — `BOUNDARIES.md` 放硬约束，职能索引只指路，任务页 ≤40 行；后来者只读相关页。
 - **豆包摘要关** — 改变成员行动的命令先由豆包压缩、leader 对照原文核验；摘要失真可降级直发。
 - **有证据的验收** — 打开实际产物，按风险做独立复核；未验证项单列，不用“预计可用”冒充通过。
-- **多 Agent 通信桥** — ACP、MCP、CDP 三条主路径，另有 CLI headless 传输；覆盖 Cursor、OpenCode、Qoder CN、豆包、Marvis、WorkBuddy 和 DSH 自身。
+- **多 Agent 通信桥** — ACP、MCP、CDP 三条主路径，另有 CLI headless 传输；覆盖 Cursor、OpenCode、Qoder CN、豆包、Marvis、WorkBuddy、DSH 自身，以及即梦网页 Agent 的实验脚本。
 - **可自适配** — 不只给现成桥，还给一套从能力探测到测试发布的 [`bridge-authoring`](docs/bridge-authoring.md) 流程。
 - **可公开** — 发布前做隐私/密钥扫描；本仓库不含真实账号、Cookie、token、本机路径、私聊或会话日志。
 
@@ -38,6 +38,7 @@
 | [`bridges/dsh-doubao/`](bridges/dsh-doubao/README.md) | 豆包桌面端 CDP 桥 |
 | [`bridges/dsh-marvis/`](bridges/dsh-marvis/README.md) | Marvis 桌面端 CDP 桥（实验性） |
 | [`bridges/dsh-wb/`](bridges/dsh-wb/README.md) | WorkBuddy：记忆/技能同步、无界面执行、GUI 驱动、对话面板 |
+| [`bridges/jimeng-web/`](bridges/jimeng-web/README.md) | 即梦网页 Agent 实验脚本（专用 Edge CDP） |
 | [`docs/compatibility.md`](docs/compatibility.md) | 各 Agent 的通道、工具、前提、验证状态与限制 |
 | [`docs/bridge-authoring.md`](docs/bridge-authoring.md) | 给其他 Agent 做桥的分步流程、示例与反模式 |
 | [`docs/architecture.md`](docs/architecture.md) | 控制面/执行面、ACP/MCP/CDP 架构与安全边界 |
@@ -111,6 +112,7 @@ T-001 验收：通过
 | **Qoder CN** | MCP + 共享信箱（`dsh-bridge-mcp`） | `mcp__dshbridge__*` | 主要方向是 Qoder CN → DSH；DSH → 它们是拉取式信箱，不能唤醒；修改 `~/.qoder-cn/settings.json` 后重启 Qoder，默认保留工具确认 |
 | **豆包** | 桌面 CDP | `doubao_status` / `doubao_send` / `doubao_read` | 需带 `--remote-debugging-port=9222` 启动；UI 选择器随版本变化 |
 | **Marvis** | 桌面 CDP | `marvis_status` / `marvis_send` / `marvis_read` | 实验性；需 9333 端口且工作目录为安装目录；本轮未重测 |
+| **即梦 Agent（网页）** | 专用 Edge + CDP 脚本 | `bridges/jimeng-web`（非 DSH 插件） | 实验性；需登录即梦并消耗积分；选择器随页面变；见 [即梦接入](docs/agents/jimeng.md) |
 | **WorkBuddy** | 桌面 CDP 或 headless CLI | `wb_gui_*` / `wb_run_agent` 等 | GUI 作者环境已验证；headless 作者环境 2026-12-19 因未登录返回 `Authentication required`、当时未通过；本仓库未复测 |
 | **DSH 自身** | ACP `dsh --profile acp` / MCP 信箱 | `ask_acp` / `ask_dsh` / `mcp__dshbridge__*` | `ask_dsh` 驱动独立 ACP worker，与桌面会话分开计会话 |
 
@@ -146,6 +148,7 @@ T-001 验收：通过
 - **桌面桥主要依赖 UI 自动化**（WorkBuddy 另有 headless CLI）：CDP 端口开启时本机程序可控制对应应用；选择器随版本更新会变，升级后先跑冒烟测试。Marvis 桥是实验性的，本轮未重测。
 - **`ask_acp` 子代理是一次性的**：成员在最终回复里用 `【向 leader 请示】` 提问；leader 用同一 profile 带上下文重新委派，不能假定同一子代理会持续在线。
 - **信箱没有推送**：Qoder CN / OpenCode 只在主动调用 `check_inbox` / `wait_for_messages` 时看到新消息；重要任务要在提示词里明确让对方查收件箱。
+- **即梦网页 Agent 是实验脚本**：需要专用 Edge profile 并登录，真实发送可能消耗积分；本仓库只做语法检查，未在当前版本复测。见 [`docs/agents/jimeng.md`](docs/agents/jimeng.md)。
 - **平台范围**：桌面插件是 Windows-first；`dsh-bridge-mcp` 已在 Windows 上用 Node 24 跑过集成测试，尚未在 Linux/macOS 上复测。GitHub Actions 已配置；首次 `validate` 运行通过（node + skill）。
 - **权限示例默认保守**：公开模板使用 `permission: reject` / `sessionPermission: ask`；[`docs/permissions.md`](docs/permissions.md) 里的 `allow` / `danger-full-access` 是维护者个人设置，不要照抄到不可信环境。
 - **发布状态**：已推送到 GitHub [LeXiang-Peng/leader-orchestration](https://github.com/LeXiang-Peng/leader-orchestration)；未发布 npm 包。后续更新按 [`docs/publishing.md`](docs/publishing.md) 的检查清单执行。

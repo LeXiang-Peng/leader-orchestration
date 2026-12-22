@@ -50,6 +50,12 @@ const requiredFiles = [
   'bridges/dsh-bridge-mcp/README.md',
   'bridges/dsh-bridge-mcp/LICENSE',
   'bridges/dsh-bridge-mcp/VERIFICATION.md',
+  'bridges/jimeng-web/LICENSE',
+  'bridges/jimeng-web/README.md',
+  'bridges/jimeng-web/VERIFICATION.md',
+  'bridges/jimeng-web/cdp-eval.mjs',
+  'bridges/jimeng-web/jimeng-enter-agent.mjs',
+  'bridges/jimeng-web/jimeng-send-test.mjs',
   'docs/compatibility.md',
   'docs/bridge-authoring.md',
   'docs/architecture.md',
@@ -61,6 +67,7 @@ const requiredFiles = [
   'docs/agents/opencode.md',
   'docs/agents/qoder-cn.md',
   'docs/agents/dsh.md',
+  'docs/agents/jimeng.md',
 ];
 
 for (const rel of requiredFiles) {
