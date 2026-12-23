@@ -1,0 +1,16 @@
+{
+    "version":  "v3.5",
+    "parent_version":  "v3.4",
+    "mode":  "feedback",
+    "source":  "Boss：先做自查第 1 步（确定性治理）：CI 跑工作清单校验、预算单一来源、版本发布脚本与版本一致性 lint、主文件大小上限。",
+    "trigger":  "把已发现的确定性缺口变成可执行检查，减少手工文字与漂移。",
+    "changes":  [
+                    "CI 新增 check-worklist.ps1 -Root examples",
+                    "新增 scripts/budgets.json 作为工作清单预算单一来源，check-worklist.ps1 读取它",
+                    "validate-skill.ps1 强制主文件预算、预算表同步、meta.parent_version 顺序",
+                    "新增 scripts/new-version.ps1 生成快照与 meta.json 并更新 README 徽章与必填清单",
+                    "validate-repo.mjs 增加 README 徽章/CHANGELOG 当前标题/必填清单/最新快照一致性 lint",
+                    "SKILL.md §7.1 边界卡预算补 /2KB；§14 指向新脚本；context-and-budget.md 标注预算单一来源"
+                ],
+    "timestamp":  "2026-12-23T14:07:39+08:00"
+}

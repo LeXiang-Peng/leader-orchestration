@@ -1,8 +1,81 @@
 # leader-orchestration 变更记录
 
-版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1` 与当前 `v3.2` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6` 与当前 `v3.7` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
 
-## v3.2（当前）
+## v3.7（当前）
+
+父版本 v3.6｜模式 feedback
+
+### 关键变更
+
+- **新增优化成本门禁**：每次技能/文字优化先评估 token 消耗，并向 Boss 询问是否需要第二步对照试跑；不需要就直接进入第三步压缩（去重、删检查表/重复段、细节移入 references），不得自行大量试跑；需要时按 §13.7 小样本验证。
+- 主文件 §13 技能维护新增第 3 条，原 3–7 顺延为 4–8；第 7 条小样本验证改为「经 Boss 确认需要试跑时」条件触发。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.7` 快照与根目录一致。
+
+## v3.6
+
+父版本 v3.5｜模式 feedback
+
+### 关键变更
+
+- **第二步（实证）**：多 Agent 有/无对照试跑 token 成本高，按 Boss 指示直接进入第三步；未新增实证，行为规则仍按 §1.14 / §13.2 标为待验证假设。
+- **第三步（压缩）**：删除 §13 快速检查表（复述 §1–§10）；删除 §4、§8 中重复的状态不一致条目；把即梦门禁、文字准则、状态不一致、文件治理、与其他 skill 关系、使用方法压缩为指针/短句。
+- 主文件 207→182 行、31,614→27,965 字节（约 -11.5%）；原 §14/§15 顺延为 §13/§14，§ 引用同步。
+- `scripts/budgets.json` 主文件上限收紧为 ≤195 行 / 30,000 字节。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.6` 快照与根目录一致。
+
+## v3.5
+
+父版本 v3.4｜模式 feedback
+
+### 关键变更
+
+- **确定性治理（自查第 1 步）**：CI 新增 `check-worklist.ps1 -Root examples`；工作清单预算改由 `scripts/budgets.json` 单一来源，`check-worklist.ps1` 读取它。
+- `validate-skill.ps1` 增加主文件预算（≤215 行 / 32KB，见 `budgets.json`）、`context-and-budget.md` 预算表与配置同步校验、`meta.json` parent_version 顺序校验。
+- 新增 `scripts/new-version.ps1`：生成新快照与 `meta.json`，并更新 README 徽章与 `validate-repo.mjs` 必填清单。
+- `validate-repo.mjs` 增加版本一致性 lint：README 徽章、CHANGELOG 当前标题、必填清单、最新快照必须一致。
+- 新增 `scripts/test-skill-tools.ps1`：5 组负向测试覆盖主文件超限、预算文档漂移、`check-worklist.ps1` 读取 `budgets.json`、README 徽章漂移、`new-version.ps1` 生成与指针更新；已接入 CI。
+- 主文件 §7.1 边界卡预算补 `/2KB`；§14 技能维护改指向 `new-version.ps1` 与预算校验；`context-and-budget.md` 标注预算单一来源。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.5` 快照与根目录一致。
+
+## v3.4
+
+父版本 v3.3｜模式 feedback
+
+### 关键变更
+
+- **新增「项目与记录不一致先问 Boss」门禁**：项目实际状态（文件、git 分支/工作树、产物）与 Agent 记录（任务页、台账、边界卡、索引、交接）不一致时，先暂停受影响工作、向 Boss 展示差异，并用 `ask_user_question` 问清是「按当前项目状态增量开发」还是「回退到记录状态后再开发」；Boss 确认前不得修改、不得回退或覆盖，不得盲目回退。
+- 主文件 §1 新增硬约束 15，§3 新增变更控制第 6 条，§4 新增开工核对第 7 条，§8 新增监控条目，§13 新增检查项 12；`recovery.md`、`worklist.md`、`templates.md` 同步异常处置、冲突裁决与边界卡模板。
+
+### 验证
+
+- `scripts/validate-skill.ps1`：frontmatter、相对链接、§ 引用、`v3.4` 快照一致性。
+- 本轮为 Boss 给定准则入库，尚无对照试跑。
+
+## v3.3
+
+父版本 v3.2｜模式 feedback
+
+### 关键变更
+
+- **新增「可执行优先，文字要实证」准则**：编写任何面向 Agent 的非结构化文本（`AGENTS.md`、skills、cursor rules、架构/规格说明类 markdown）前，先尽可能用可执行代码、类型、lint 规则、测试或校验脚本替代；替代不了才写文字，并用实证（对照试跑/消融、真实失败样本）说明哪些文字值得占用上下文窗口。无实证的猜测只标假设，不写成硬规则。
+- 主文件 §1 新增硬约束 14，§13 新增检查项 11，§14 技能维护新增第 2 条并顺延；`context-and-budget.md` 新增第 6 节给出执行顺序与证据口径。
+
+### 验证
+
+- `scripts/validate-skill.ps1`：frontmatter、相对链接、§ 引用、`v3.3` 快照一致性。
+- 本轮为 Boss 给定准则入库，尚无对照试跑；文字本身的上下文收益待后续按该准则验证。
+
+## v3.2
 
 父版本 v3.1｜模式 feedback
 

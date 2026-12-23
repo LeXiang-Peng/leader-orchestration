@@ -27,6 +27,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Validate skill
         shell: pwsh
         run: ./skills/leader-orchestration/scripts/validate-skill.ps1
+      - name: Validate example worklist
+        shell: pwsh
+        run: ./skills/leader-orchestration/scripts/check-worklist.ps1 -Root examples
+      - name: Test skill tooling
+        shell: pwsh
+        run: ./scripts/test-skill-tools.ps1

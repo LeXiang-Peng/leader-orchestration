@@ -22,6 +22,7 @@ const requiredFiles = [
   'NOTICE.md',
   '.gitignore',
   '.github/workflows/validate.yml',
+  'scripts/test-skill-tools.ps1',
   'skills/leader-orchestration/SKILL.md',
   'skills/leader-orchestration/CHANGELOG.md',
   'skills/leader-orchestration/references/context-and-budget.md',
@@ -31,11 +32,18 @@ const requiredFiles = [
   'skills/leader-orchestration/references/templates.md',
   'skills/leader-orchestration/references/worklist.md',
   'skills/leader-orchestration/scripts/check-worklist.ps1',
+  'skills/leader-orchestration/scripts/budgets.json',
+  'skills/leader-orchestration/scripts/new-version.ps1',
   'skills/leader-orchestration/scripts/start-member.ps1',
   'skills/leader-orchestration/scripts/validate-skill.ps1',
   'skills/leader-orchestration/snapshots/v3.0/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.1/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.2/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.3/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.4/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.5/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.6/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.7/SKILL.md',
   'bridges/dsh-doubao/index.js',
   'bridges/dsh-doubao/package.json',
   'bridges/dsh-doubao/README.md',
@@ -76,6 +84,41 @@ const requiredFiles = [
 for (const rel of requiredFiles) {
   const full = path.join(root, rel);
   if (!fs.existsSync(full)) errors.push(`missing required file: ${rel}`);
+}
+
+// Skill version consistency: the latest snapshot must match the README badge,
+// the top CHANGELOG heading, and the requiredFiles list above.
+const skillRootRel = 'skills/leader-orchestration';
+const snapshotRoot = path.join(root, skillRootRel, 'snapshots');
+if (fs.existsSync(snapshotRoot)) {
+  const snapshots = fs.readdirSync(snapshotRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && /^v\d+\.\d+$/.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((a, b) => {
+      const [am, an] = a.slice(1).split('.').map(Number);
+      const [bm, bn] = b.slice(1).split('.').map(Number);
+      return am - bm || an - bn;
+    });
+  const latest = snapshots.at(-1);
+  if (!latest) {
+    errors.push('no skill snapshot found under snapshots/');
+  } else {
+    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+    const badge = readme.match(/\[!\[Skill (v\d+\.\d+)\]\(/);
+    if (!badge) errors.push('README.md missing Skill version badge');
+    else if (badge[1] !== latest) errors.push(`README.md Skill badge ${badge[1]} != latest snapshot ${latest}`);
+
+    const changelog = fs.readFileSync(path.join(root, skillRootRel, 'CHANGELOG.md'), 'utf8');
+    const firstHeading = changelog.match(/^##\s+(v\d+\.\d+)(（当前）)?\s*$/m);
+    if (!firstHeading) errors.push('CHANGELOG.md missing version heading');
+    else {
+      if (firstHeading[1] !== latest) errors.push(`CHANGELOG.md first version ${firstHeading[1]} != latest snapshot ${latest}`);
+      if (!firstHeading[2]) errors.push(`CHANGELOG.md first version ${firstHeading[1]} must be marked （当前）`);
+    }
+
+    const latestRel = `${skillRootRel}/snapshots/${latest}/SKILL.md`;
+    if (!requiredFiles.includes(latestRel)) errors.push(`requiredFiles missing latest snapshot: ${latestRel}`);
+  }
 }
 
 const skipDirs = new Set(['.git', 'node_modules', '_control', '.leader', 'coverage', '.cache', '.dsh-bridge']);

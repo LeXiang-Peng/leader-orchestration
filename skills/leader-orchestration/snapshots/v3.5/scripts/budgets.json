@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "skill": {
+    "main": {
+      "maxLines": 215,
+      "maxBytes": 32768
+    }
+  },
+  "project": {
+    "boundaryCard": {
+      "maxLines": 30,
+      "maxBytes": 2048
+    },
+    "functionIndex": {
+      "maxLines": 60,
+      "maxBytes": 4096
+    },
+    "taskPage": {
+      "maxLines": 40,
+      "maxBytes": 3072
+    },
+    "archiveIndex": {
+      "maxLines": 100,
+      "maxBytes": 8192
+    }
+  }
+}

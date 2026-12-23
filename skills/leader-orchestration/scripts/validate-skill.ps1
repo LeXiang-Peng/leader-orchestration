@@ -41,6 +41,16 @@ function Get-Headings([string]$text) {
   return $set
 }
 
+$budgetsPath = Join-Path $skillRoot 'scripts\budgets.json'
+$budgets = $null
+if (-not (Test-Path -LiteralPath $budgetsPath -PathType Leaf)) {
+  Add-Failure "缺少 scripts/budgets.json"
+}
+else {
+  try { $budgets = Read-Utf8 $budgetsPath | ConvertFrom-Json }
+  catch { Add-Failure ("scripts/budgets.json 不是合法 JSON：" + $_.Exception.Message) }
+}
+
 $skillPath = Join-Path $skillRoot 'SKILL.md'
 if (-not (Test-Path -LiteralPath $skillPath -PathType Leaf)) {
   Add-Failure "缺少 SKILL.md"
@@ -56,6 +66,35 @@ else {
   $front = $Matches[1]
   if ($front -notmatch '(?m)^name:[ \t]*leader-orchestration[ \t]*$') { Add-Failure "frontmatter name 必须为 leader-orchestration" }
   if ($front -notmatch '(?m)^description:\s*') { Add-Failure "frontmatter 缺少 description" }
+}
+
+if ($budgets -and $budgets.skill -and $budgets.skill.main) {
+  $mainLines = @(Get-Content -LiteralPath $skillPath -Encoding UTF8).Count
+  $mainBytes = (Get-Item -LiteralPath $skillPath).Length
+  $maxLines = [int]$budgets.skill.main.maxLines
+  $maxBytes = [int]$budgets.skill.main.maxBytes
+  if ($mainLines -gt $maxLines) { Add-Failure ("SKILL.md 超过主文件行数上限：{0} 行 > {1}（scripts/budgets.json）" -f $mainLines, $maxLines) }
+  if ($mainBytes -gt $maxBytes) { Add-Failure ("SKILL.md 超过主文件字节上限：{0} 字节 > {1}（scripts/budgets.json）" -f $mainBytes, $maxBytes) }
+}
+else {
+  Add-Failure "scripts/budgets.json 缺少 skill.main.maxLines/maxBytes"
+}
+
+$contextPath = Join-Path $skillRoot 'references\context-and-budget.md'
+if ($budgets -and $budgets.project -and (Test-Path -LiteralPath $contextPath -PathType Leaf)) {
+  $contextText = Read-Utf8 $contextPath
+  foreach ($key in @('boundaryCard', 'functionIndex', 'taskPage', 'archiveIndex')) {
+    $b = $budgets.project.$key
+    if ($null -eq $b -or $null -eq $b.maxLines -or $null -eq $b.maxBytes) {
+      Add-Failure ("scripts/budgets.json 缺少 project.{0}.maxLines/maxBytes" -f $key)
+      continue
+    }
+    $kbText = ([double]$b.maxBytes / 1024).ToString('0.###', [Globalization.CultureInfo]::InvariantCulture)
+    $needle = ("≤{0} 行 / {1}KB" -f $b.maxLines, $kbText)
+    if ($contextText -notmatch [regex]::Escape($needle)) {
+      Add-Failure ("预算文档与 scripts/budgets.json 不一致：context-and-budget.md 缺少「{0}」（{1}）" -f $needle, $key)
+    }
+  }
 }
 
 $headings = Get-Headings $skillText
@@ -94,9 +133,10 @@ foreach ($file in $allMd) {
 $snapRoot = Join-Path $skillRoot 'snapshots'
 $snapDirs = @(Get-ChildItem -LiteralPath $snapRoot -Directory | Where-Object { $_.Name -match '^v\d+\.\d+$' })
 if ($snapDirs.Count -eq 0) { Add-Failure "未找到 snapshots/vX.Y" }
-$latest = $snapDirs | Sort-Object @{ Expression = { [int](($_.Name -replace '^v(\d+)\.(\d+)$', '$1')) } }, @{ Expression = { [int](($_.Name -replace '^v(\d+)\.(\d+)$', '$2')) } } | Select-Object -Last 1
+$sortedSnaps = @($snapDirs | Sort-Object @{ Expression = { [int](($_.Name -replace '^v(\d+)\.(\d+)$', '$1')) } }, @{ Expression = { [int](($_.Name -replace '^v(\d+)\.(\d+)$', '$2')) } })
+$latest = $sortedSnaps | Select-Object -Last 1
 if ($Version) {
-  $latest = $snapDirs | Where-Object { $_.Name -eq $Version } | Select-Object -First 1
+  $latest = $sortedSnaps | Where-Object { $_.Name -eq $Version } | Select-Object -First 1
   if (-not $latest) { Add-Failure ("未找到指定快照：{0}" -f $Version) }
 }
 
@@ -111,6 +151,16 @@ if ($latest) {
         if (-not ($meta.PSObject.Properties.Name -contains $key)) { Add-Failure ("{0}/meta.json 缺少字段 {1}" -f $latest.Name, $key) }
       }
       if ($meta.version -ne $latest.Name) { Add-Failure ("meta.version={0} 与快照目录 {1} 不一致" -f $meta.version, $latest.Name) }
+      if ($meta.parent_version) {
+        $latestIndex = -1
+        for ($i = 0; $i -lt $sortedSnaps.Count; $i++) {
+          if ($sortedSnaps[$i].Name -eq $latest.Name) { $latestIndex = $i; break }
+        }
+        if ($latestIndex -gt 0) {
+          $expectedParent = $sortedSnaps[$latestIndex - 1].Name
+          if ($meta.parent_version -ne $expectedParent) { Add-Failure ("{0}/meta.json parent_version={1} 与前一快照 {2} 不一致" -f $latest.Name, $meta.parent_version, $expectedParent) }
+        }
+      }
       if (-not $meta.changes -or @($meta.changes).Count -eq 0) { Add-Failure ("{0}/meta.json 的 changes 为空" -f $latest.Name) }
     }
   }

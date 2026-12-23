@@ -9,7 +9,7 @@
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#边界)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933)](#快速开始)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Skill v3.2](https://img.shields.io/badge/skill-v3.2-8b5cf6)](skills/leader-orchestration/SKILL.md)
+[![Skill v3.7](https://img.shields.io/badge/skill-v3.7-8b5cf6)](skills/leader-orchestration/SKILL.md)
 
 </div>
 
@@ -165,6 +165,7 @@ npm test
 cd ..\..
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\validate-skill.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-worklist.ps1 -Root examples
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-skill-tools.ps1
 ```
 
 验证记录见各桥的 `VERIFICATION.md` 与 [`docs/compatibility.md`](docs/compatibility.md)。改文档或代码后，至少重跑隐私扫描、结构/链接校验与相关桥的测试。

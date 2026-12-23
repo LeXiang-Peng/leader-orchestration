@@ -14,9 +14,10 @@ npm test
 cd ..\..
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\validate-skill.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-worklist.ps1 -Root examples
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-skill-tools.ps1
 ```
 
-五条命令都应退出 0。隐私扫描是确定性兜底，不等于人工审查；提交前请再看一次 `git diff --cached`。
+六条命令都应退出 0。隐私扫描是确定性兜底，不等于人工审查；提交前请再看一次 `git diff --cached`。
 
 ## 2. 检查暂存区
 

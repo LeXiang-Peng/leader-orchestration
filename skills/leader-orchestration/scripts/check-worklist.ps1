@@ -20,6 +20,36 @@ $worklistsDir = Join-Path $rootPath 'worklists'
 $script:Errors = New-Object System.Collections.Generic.List[string]
 $script:Warnings = New-Object System.Collections.Generic.List[string]
 
+$budgetsPath = Join-Path $PSScriptRoot 'budgets.json'
+if (-not (Test-Path -LiteralPath $budgetsPath -PathType Leaf)) {
+  Write-Host "ERROR: missing scripts/budgets.json" -ForegroundColor Red
+  exit 1
+}
+try {
+  $budgets = (Get-Content -LiteralPath $budgetsPath -Raw -Encoding UTF8) | ConvertFrom-Json
+}
+catch {
+  Write-Host ("ERROR: scripts/budgets.json is not valid JSON: " + $_.Exception.Message) -ForegroundColor Red
+  exit 1
+}
+$budgetBoundary = $budgets.project.boundaryCard
+$budgetIndex = $budgets.project.functionIndex
+$budgetTaskPage = $budgets.project.taskPage
+$budgetArchive = $budgets.project.archiveIndex
+foreach ($entry in @(
+    @('boundaryCard', $budgetBoundary),
+    @('functionIndex', $budgetIndex),
+    @('taskPage', $budgetTaskPage),
+    @('archiveIndex', $budgetArchive)
+  )) {
+  $budgetName = $entry[0]
+  $budgetValue = $entry[1]
+  if ($null -eq $budgetValue -or $null -eq $budgetValue.maxLines -or $null -eq $budgetValue.maxBytes) {
+    Write-Host ("ERROR: budgets.json missing project.{0}.maxLines/maxBytes" -f $budgetName) -ForegroundColor Red
+    exit 1
+  }
+}
+
 function Add-Failure([string]$message) {
   $script:Errors.Add($message)
   Write-Host ("ERROR: " + $message) -ForegroundColor Red
@@ -66,7 +96,7 @@ if (-not (Test-Path -LiteralPath $boundaryPath -PathType Leaf)) {
   Add-Failure "缺少项目边界卡 worklists/BOUNDARIES.md"
 }
 else {
-  $boundaryLines = Test-Budget $boundaryPath '边界卡' 30 2048
+  $boundaryLines = Test-Budget $boundaryPath '边界卡' ([int]$budgetBoundary.maxLines) ([int]$budgetBoundary.maxBytes)
   $boundaryText = ($boundaryLines -join "`n")
   foreach ($marker in @('B-1', 'B-2', 'B-3', 'B-4', 'B-5')) {
     if ($boundaryText -notmatch [regex]::Escape($marker)) {
@@ -91,7 +121,7 @@ $indexedTaskNames = @{}
 $indexCount = 0
 foreach ($index in $indexFiles) {
   $indexCount++
-  $indexLines = Test-Budget $index.FullName ("职能索引 " + $index.Name) 60 4096
+  $indexLines = Test-Budget $index.FullName ("职能索引 " + $index.Name) ([int]$budgetIndex.maxLines) ([int]$budgetIndex.maxBytes)
   $indexText = ($indexLines -join "`n")
   $indexBase = $index.BaseName
   $functionDir = Join-Path $worklistsDir $indexBase
@@ -151,7 +181,7 @@ if (Test-Path -LiteralPath $worklistsDir -PathType Container) {
 }
 
 foreach ($page in $taskPages) {
-  $lines = Test-Budget $page.FullName ("任务页 " + $page.Name) 40 3072
+  $lines = Test-Budget $page.FullName ("任务页 " + $page.Name) ([int]$budgetTaskPage.maxLines) ([int]$budgetTaskPage.maxBytes)
   $text = ($lines -join "`n")
   $rel = Get-RelativePath $page.FullName
   if ($text -notmatch '(?m)^##\s+契约') { Add-Failure ("任务页缺少 ## 契约：{0}" -f $rel) }
@@ -175,7 +205,7 @@ if (Test-Path -LiteralPath $worklistsDir -PathType Container) {
     Where-Object { $_.Directory.Name -eq 'archive' })
 }
 foreach ($archive in $archiveIndexes) {
-  [void](Test-Budget $archive.FullName ("归档索引 " + $archive.Name) 100 8192)
+  [void](Test-Budget $archive.FullName ("归档索引 " + $archive.Name) ([int]$budgetArchive.maxLines) ([int]$budgetArchive.maxBytes))
 }
 
 if (-not $Quiet) {
