@@ -1,0 +1,15 @@
+{
+    "version":  "v3.13",
+    "parent_version":  "v3.12",
+    "mode":  "feedback",
+    "source":  "Boss：按调研结果重写 skill——worklist 分层记忆、重要性、巩固、衰减、按线索检索；并用 skill 的审查能力审查 skill 本身",
+    "trigger":  "Boss 要求落实记忆分层方案并按 Anthropic Agent Skills 规范重写 skill 后自审",
+    "changes":  [
+                    "worklist.md 重写为项目记忆系统：工作/情景/语义/程序/证据五层，importance 1–5，收尾巩固，季度衰减，按线索检索",
+                    "新增 worklists/MEMORY.md（语义记忆，≤50行/4KB，M-xxx，active/superseded）；仅 importance ≥4 留完整快照",
+                    "templates/context-and-budget/budgets/examples 同步：MEMORY 模板、相关记忆字段、episode 模板、project.memory 预算、示例 MEMORY.md",
+                    "check-worklist.ps1 校验 MEMORY 预算与已完成活跃页；validate-skill.ps1 同步 memory 预算文档；SKILL.md 新增硬约束 17 与记忆分层指针",
+                    "主文件 181 行 / 26687 字节（v3.12: 179 行 / 25676 字节）；worklist.md 222 行 / 21854 字节"
+                ],
+    "timestamp":  "2026-12-24T00:35:03+08:00"
+}

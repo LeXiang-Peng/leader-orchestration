@@ -2,8 +2,8 @@
   "schema": 1,
   "skill": {
     "main": {
-      "maxLines": 195,
-      "maxBytes": 30000
+      "maxLines": 185,
+      "maxBytes": 27000
     }
   },
   "project": {
@@ -18,6 +18,10 @@
     "taskPage": {
       "maxLines": 40,
       "maxBytes": 3072
+    },
+    "memory": {
+      "maxLines": 50,
+      "maxBytes": 4096
     },
     "archiveIndex": {
       "maxLines": 100,

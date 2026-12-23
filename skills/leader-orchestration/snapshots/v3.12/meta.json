@@ -1,0 +1,14 @@
+{
+    "version":  "v3.12",
+    "parent_version":  "v3.11",
+    "mode":  "feedback",
+    "source":  "Boss：付费成员仅 Cursor、即梦，其他默认免费；DeepSeek API（leader 与 DSH worker）宝贵但可用；平衡准确、速度、经济性并考虑 leader 注意力分散",
+    "trigger":  "Boss 纠正成本口径并要求详细辨析派活取舍与 leader 注意力",
+    "changes":  [
+                    "economy.md 重写：成本分层（付费 Cursor/即梦、DeepSeek API 宝贵计量、其他默认免费）、leader 注意力预算与纪律、6.4 派活辨析",
+                    "移除“leader 的 token 最宝贵”“付费/免费不可观测”表述；DeepSeek API 包括 leader 与 DSH worker，宝贵但可用",
+                    "SKILL.md 硬约束 16 改为“成本分层：先保准确，再平衡速度与经济性”；§0/§5 指针同步；members.md 成本口径同步",
+                    "主文件 179 行 / 25676 字节（v3.11: 179 行 / 25620 字节）；economy.md 224 行 / 21632 字节"
+                ],
+    "timestamp":  "2026-12-24T00:16:40+08:00"
+}

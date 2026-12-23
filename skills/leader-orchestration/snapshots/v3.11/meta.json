@@ -1,0 +1,15 @@
+{
+    "version":  "v3.11",
+    "parent_version":  "v3.10",
+    "mode":  "feedback",
+    "source":  "Boss：成员经济预算约束太散，集中管理，并把 Cursor 与即梦纳入；leader token 最宝贵，先保准确再选最经济",
+    "trigger":  "Boss 要求集中成员经济预算约束并按 Anthropic Agent Skills 规范重构 skill",
+    "changes":  [
+                    "新增 references/economy.md：经济预算单一来源（原则、成本模型、四类上限、leader token 纪律、会话与调度经济、成员预算总表、Cursor 档位、即梦门禁、验证经济学、停点、场景默认、自检）",
+                    "删除 references/scheduling.md（并入 economy.md）；context-and-budget.md 只留上下文与文件卫生，原第3/4/5节移出、第6节顺延为第3节",
+                    "members.md 的即梦参考图门禁改为指向 economy.md；recovery.md、maintenance.md 与 validate-repo 必填清单同步",
+                    "SKILL.md：§0 导航、硬约束 16、§4/§5/§6/§11 统一指向 economy.md，去掉散落预算细则",
+                    "主文件 179 行 / 25620 字节（v3.10: 180 行 / 25521 字节）"
+                ],
+    "timestamp":  "2026-12-24T00:02:36+08:00"
+}

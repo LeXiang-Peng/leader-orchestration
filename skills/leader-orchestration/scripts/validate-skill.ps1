@@ -83,7 +83,7 @@ else {
 $contextPath = Join-Path $skillRoot 'references\context-and-budget.md'
 if ($budgets -and $budgets.project -and (Test-Path -LiteralPath $contextPath -PathType Leaf)) {
   $contextText = Read-Utf8 $contextPath
-  foreach ($key in @('boundaryCard', 'functionIndex', 'taskPage', 'archiveIndex')) {
+  foreach ($key in @('boundaryCard', 'functionIndex', 'taskPage', 'memory', 'archiveIndex')) {
     $b = $budgets.project.$key
     if ($null -eq $b -or $null -eq $b.maxLines -or $null -eq $b.maxBytes) {
       Add-Failure ("scripts/budgets.json 缺少 project.{0}.maxLines/maxBytes" -f $key)

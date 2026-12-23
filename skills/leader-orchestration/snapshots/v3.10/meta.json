@@ -1,0 +1,14 @@
+{
+    "version":  "v3.10",
+    "parent_version":  "v3.9",
+    "mode":  "feedback",
+    "source":  "Boss：按 Anthropic Agent Skills 规范新增“准确性优先下的 token 最优调度”规则并重构 skill",
+    "trigger":  "Boss 要求新增调度经济学规则并按 Agent Skills 规范重构",
+    "changes":  [
+                    "新增 references/scheduling.md：成本模型、一个任务一个会话、ask_acp/ask_dsh/cursor_code 会话差异、轮询与 thoughts 纪律、任务粒度、模型档位、验证经济学、停点、场景默认调度",
+                    "SKILL.md 按渐进披露重构：§0 导航表、硬约束 16、§7.2/§8/§9/§11 去重为最短规则+指针、§13 移入 references/maintenance.md",
+                    "members.md 新增 ask_dsh 行；recovery.md 增加可续聊通道处置；context-and-budget/templates/worklist 补目录与交叉链接",
+                    "budgets.json 主文件上限收紧为 185 行 / 27000 字节；validate-repo 必填清单加入 scheduling.md 与 maintenance.md"
+                ],
+    "timestamp":  "2026-12-23T23:52:47+08:00"
+}

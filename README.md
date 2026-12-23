@@ -2,50 +2,31 @@
 
 # leader-orchestration
 
-**把多个 Agent 变成一支可验收的队伍。**
+**让多个 Agent 成为一支可验收的队伍。**
 
-一份可执行的控制协议，加上一组可运行的通信桥：把 DeepSeek Harness 与豆包、Cursor、Marvis、WorkBuddy 接起来，并为 OpenCode、Qoder CN 提供 MCP 接入与双向信箱。
+一份可执行的控制协议，加一组可运行的通信桥：把 DeepSeek Harness 与豆包、Cursor、Marvis、WorkBuddy 接起来，并为 OpenCode、Qoder CN 提供 MCP 接入与双向信箱。
 
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#边界)
-[![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933)](#快速开始)
+[![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933)](#最短上手)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Skill v3.9](https://img.shields.io/badge/skill-v3.9-8b5cf6)](skills/leader-orchestration/SKILL.md)
+[![Skill v3.13](https://img.shields.io/badge/skill-v3.13-8b5cf6)](skills/leader-orchestration/SKILL.md)
 
 </div>
 
-多个 Agent 会写代码，但不会自动协作。多开几个窗口，最后还是要人来回搬上下文、催进度、核对谁真的改了文件。`leader-orchestration` 把协作规则和通信工具放在一起：**先对齐，再派工；用任务页和边界卡传递最小上下文；让成员各自执行，leader 只做控制、纠偏和验收。**
-
-> [!IMPORTANT]
-> **权限经验（维护者本人已开启）**：本仓库维护者在自己的 DSH Desktop profile 中开启了 `danger-full-access` + `approval: never`，并让 ACP 子代理使用 `allow`，以减少多 Agent 编排中的重复确认。这不是仓库的推荐默认，也不替使用者开启；其他人请自行评估是否开启。配置、代价、分层说明与回滚见 [`docs/permissions.md`](docs/permissions.md)。
+多个 Agent 会写代码，但不会自动协作。多开几个窗口，最后还是要人来回搬上下文、催进度、核对谁真的改了文件。`leader-orchestration` 把协作规则和通信工具放在一起：**先对齐，再派工；用边界卡、任务页和项目记忆传递最小上下文；成员各自执行，leader 只做控制、纠偏和验收。**
 
 ## 核心特性
 
 - **先对齐，再开工** — leader 复述目标、交付物、范围、验收、预算，拿到确认后才拆解和派工。
 - **最小充分派工** — 一个结果、一个 owner、一个写域、一个停点；能一个 owner 做完的绝不拆成多 Agent。
-- **边界卡 + 分页工作清单** — `BOUNDARIES.md` 放硬约束，职能索引只指路，任务页 ≤40 行；后来者只读相关页。
+- **边界卡 + 分页工作清单 + 项目记忆** — `BOUNDARIES.md` 放硬约束，职能索引只指路，任务页 ≤40 行；收尾写 episode 的 `importance`，≥4 晋升 `MEMORY.md`，低分项季度折叠；原始证据不删。
+- **成本分层** — 付费成员仅 Cursor、即梦；其他成员默认免费；DeepSeek API（leader 与 DSH worker）是宝贵但可用的计量资源；leader 的注意力同样稀缺。先保准确，再平衡速度与经济性。
 - **豆包摘要关** — 改变成员行动的命令先由豆包压缩、leader 对照原文核验；摘要失真可降级直发。
 - **有证据的验收** — 打开实际产物，按风险做独立复核；未验证项单列，不用“预计可用”冒充通过。
 - **多 Agent 通信桥** — ACP、MCP、CDP 三条主路径，另有 CLI headless 传输；覆盖 Cursor、OpenCode、Qoder CN、豆包、Marvis、WorkBuddy、DSH 自身，以及即梦网页 Agent 的实验脚本。
-- **可自适配** — 不只给现成桥，还给一套从能力探测到测试发布的 [`bridge-authoring`](docs/bridge-authoring.md) 流程。
-- **可公开** — 发布前做隐私/密钥扫描；本仓库不含真实账号、Cookie、token、本机路径、私聊或会话日志。
+- **可自适配** — 提供从能力探测到测试发布的 [`bridge-authoring`](docs/bridge-authoring.md) 流程。
 
-## 仓库导航
-
-| 目录 / 文档 | 用途 |
-|---|---|
-| [`skills/leader-orchestration/`](skills/leader-orchestration/SKILL.md) | 技能全文、references、校验脚本、当前版本快照 |
-| [`bridges/dsh-bridge-mcp/`](bridges/dsh-bridge-mcp/README.md) | Qoder CN / OpenCode ↔ DSH：ACP 调 dsh + 共享信箱 |
-| [`bridges/dsh-doubao/`](bridges/dsh-doubao/README.md) | 豆包桌面端 CDP 桥 |
-| [`bridges/dsh-marvis/`](bridges/dsh-marvis/README.md) | Marvis 桌面端 CDP 桥（实验性） |
-| [`bridges/dsh-wb/`](bridges/dsh-wb/README.md) | WorkBuddy：记忆/技能同步、无界面执行、GUI 驱动、对话面板 |
-| [`bridges/jimeng-web/`](bridges/jimeng-web/README.md) | 即梦网页 Agent 实验脚本（专用 Edge CDP） |
-| [`docs/compatibility.md`](docs/compatibility.md) | 各 Agent 的通道、工具、前提、验证状态与限制 |
-| [`docs/bridge-authoring.md`](docs/bridge-authoring.md) | 给其他 Agent 做桥的分步流程、示例与反模式 |
-| [`docs/architecture.md`](docs/architecture.md) | 控制面/执行面、ACP/MCP/CDP 架构与安全边界 |
-| [`docs/permissions.md`](docs/permissions.md) | 最高权限/去重复确认经验、代价与回滚 |
-| [`examples/worklists/`](examples/README.md) | 可复制的最小边界卡、索引与任务页示例 |
-
-## 快速开始
+## 最短上手
 
 1. **加载技能**：把 [`skills/leader-orchestration/`](skills/leader-orchestration/SKILL.md) 复制到 DSH 的用户级 skills 目录（Windows 通常是 `%USERPROFILE%\.agents\skills\leader-orchestration`），然后新开一个会话或刷新页面。
 2. **接通一个 Agent**：从 [`docs/compatibility.md`](docs/compatibility.md) 选一条最短通道。Qoder CN / OpenCode 走 [`dsh-bridge-mcp`](bridges/dsh-bridge-mcp/README.md)；Cursor 走 ACP 或 `cursor_code`；豆包 / Marvis / WorkBuddy 从 `bridges/` 安装对应本地插件。
@@ -59,20 +40,9 @@
    先复述理解并让我确认，再拆解派工。
    ```
 
-   第一次回复会先问你对齐；确认后，leader 会按技能建立 `worklists/BOUNDARIES.md`、职能索引和任务页。可以从 [`examples/worklists/`](examples/README.md) 复制一份最小示例。
+   第一次回复会先问你对齐；确认后，leader 会按技能建立 `worklists/BOUNDARIES.md`、职能索引和任务页；收尾时按记忆分层把高重要性决策晋升到 `MEMORY.md`。可以从 [`examples/worklists/`](examples/README.md) 复制一份最小示例。
 
 > 桌面桥需要本机安装并登录对应 Agent；本仓库不提供账号、额度或绕过服务条款的能力。ACP 与 MCP 桥的配置都在各 Agent 文档里，先确认工具出现，再派第一张卡。
-
-## DSH 版本要求
-
-**请先看这一句：** 本仓库按 DSH **0.3.0-rc.4** 验证；低于此版本不保证兼容。
-
-- 通用 ACP 通道（ask_acp）：需要 DSH 0.3.0-alpha.1 到 0.3.1 之前；旧的 1.0.0 插件在 0.3.0 上已损坏。
-- Cursor 专用通道（cursor_code）：需要 DSH 0.2.0-rc.1 以上，Node 22.19 以上或 24 以上。
-- 权限预设与 profile 配置：按 DSH 0.3.0-rc.4 的格式核对；其他版本请先查实际配置格式。
-- 桥接服务（dsh-bridge-mcp）：没有 DSH 版本硬限制，但需要可用的 dsh --profile acp；本仓库只在 0.3.0-rc.4 上测试。
-
-升级 DSH 后，先确认 dsh --version，再跑一次最小验证。完整版本范围见 [兼容矩阵](docs/compatibility.md)。
 
 ## 实际效果
 
@@ -93,7 +63,25 @@ PASS  mcp: mailbox messaging between qoder and dsh instances
 All 9 tests passed
 ```
 
-本轮还通过豆包桥完成了摘要关的实际收发（`doubao_new_chat` → `doubao_send`，收到 4 张派工摘要卡，另有纠偏与验证派工摘要）；技能校验脚本与示例工作清单校验均通过。其余真实客户端未在本仓库复测，见“边界”。
+公开源的实际校验输出（数字随仓库增长）：
+
+```text
+$ node scripts/validate-repo.mjs
+PASS: 71 required files, 151 markdown files, 36 JSON files checked
+
+$ node scripts/check-public-safe.mjs
+PASS: privacy scan clean (293 public text files checked)
+
+$ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\validate-skill.ps1
+PASS: frontmatter, links, section refs, snapshot consistency
+
+$ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-worklist.ps1 -Root examples
+PASS: 0 warning(s)
+```
+
+项目发布前已做敏感信息处理。
+
+作者环境还通过豆包桥完成过摘要关实际收发（2026-12-22，收到 4 张派工摘要卡及纠偏/复核摘要）；其余真实客户端未在本仓库复测，见“边界”。
 
 leader 交付时的口吻不是“我派了”，而是（示意）：
 
@@ -103,22 +91,39 @@ T-001 验收：通过
 未验证：目标系统上的干净机安装（需要在发布前补跑）
 ```
 
-## Agent 最短通道
+## 仓库导航
+
+| 目录 / 文档 | 用途 |
+|---|---|
+| [`skills/leader-orchestration/`](skills/leader-orchestration/SKILL.md) | 技能全文、references、校验脚本、当前版本快照 |
+| [`bridges/dsh-bridge-mcp/`](bridges/dsh-bridge-mcp/README.md) | Qoder CN / OpenCode ↔ DSH：ACP 调 dsh + 共享信箱 |
+| [`bridges/dsh-doubao/`](bridges/dsh-doubao/README.md) | 豆包桌面端 CDP 桥 |
+| [`bridges/dsh-marvis/`](bridges/dsh-marvis/README.md) | Marvis 桌面端 CDP 桥（实验性） |
+| [`bridges/dsh-wb/`](bridges/dsh-wb/README.md) | WorkBuddy：记忆/技能同步、无界面执行、GUI 驱动、对话面板 |
+| [`bridges/jimeng-web/`](bridges/jimeng-web/README.md) | 即梦网页 Agent 实验脚本（专用 Edge CDP） |
+| [`docs/compatibility.md`](docs/compatibility.md) | 各 Agent 的通道、工具、前提、验证状态与限制 |
+| [`docs/bridge-authoring.md`](docs/bridge-authoring.md) | 给其他 Agent 做桥的分步流程、示例与反模式 |
+| [`docs/architecture.md`](docs/architecture.md) | 控制面/执行面、ACP/MCP/CDP 架构与安全边界 |
+| [`docs/permissions.md`](docs/permissions.md) | 最高权限/去重复确认经验、代价与回滚 |
+| [`examples/worklists/`](examples/README.md) | 可复制的最小边界卡、索引、任务页与 `MEMORY.md` 示例 |
+| [`docs/publishing.md`](docs/publishing.md) | 发布前检查清单 |
+
+## 支持的 Agent（最短通道）
 
 | Agent | 最短通道 | DSH 侧工具 | 关键前提 / 限制 |
 |---|---|---|---|
-| **Cursor** | ACP `ask_acp`，或 `cursor_code` | `ask_acp` / `cursor_code` | ACP 是一次性子代理，完成后不能 follow-up；Windows 需 `cmd.exe` 包装 `.cmd` 并加 `--trust acp` |
+| **Cursor** | ACP `ask_acp`，或 `cursor_code` | `ask_acp` / `cursor_code` | `ask_acp` 是一次性子代理，完成后不能 follow-up；`cursor_code` 可用 `continueSession` 续聊；Windows 需 `cmd.exe` 包装 `.cmd` 并加 `--trust acp` |
 | **OpenCode** | MCP + 共享信箱（`dsh-bridge-mcp`） | `mcp__dshbridge__*` | 主要方向是 OpenCode → DSH；DSH → 它们是拉取式信箱，不能唤醒；需要提示词让对方查收件箱 |
 | **Qoder CN** | MCP + 共享信箱（`dsh-bridge-mcp`） | `mcp__dshbridge__*` | 主要方向是 Qoder CN → DSH；DSH → 它们是拉取式信箱，不能唤醒；修改 `~/.qoder-cn/settings.json` 后重启 Qoder，默认保留工具确认 |
 | **豆包** | 桌面 CDP | `doubao_status` / `doubao_send` / `doubao_read` | 需带 `--remote-debugging-port=9222` 启动；UI 选择器随版本变化 |
-| **Marvis** | 桌面 CDP | `marvis_status` / `marvis_send` / `marvis_read` | 实验性；需 9333 端口且工作目录为安装目录；本轮未重测 |
+| **Marvis** | 桌面 CDP | `marvis_status` / `marvis_send` / `marvis_read` | 实验性；需 9333 端口且工作目录为安装目录；作者环境历史验证，未在本仓库复测 |
 | **即梦 Agent（网页）** | 专用 Edge + CDP 脚本 | `bridges/jimeng-web`（非 DSH 插件） | 实验性；需登录即梦并消耗积分；选择器随页面变；见 [即梦接入](docs/agents/jimeng.md) |
-| **WorkBuddy** | 桌面 CDP 或 headless CLI | `wb_gui_*` / `wb_run_agent` 等 | GUI 作者环境已验证；headless 作者环境 2026-12-19 因未登录返回 `Authentication required`、当时未通过；本仓库未复测 |
+| **WorkBuddy** | 桌面 CDP 或 headless CLI | `wb_gui_*` / `wb_run_agent` 等 | GUI 作者环境已验证；headless 作者环境 2026-12-19 因未登录返回 `Authentication required`，本仓库未复测 |
 | **DSH 自身** | ACP `dsh --profile acp` / MCP 信箱 | `ask_acp` / `ask_dsh` / `mcp__dshbridge__*` | `ask_dsh` 驱动独立 ACP worker，与桌面会话分开计会话 |
 
 完整矩阵、配置与验证状态见 [`docs/compatibility.md`](docs/compatibility.md)。
 
-## 一个任务包长这样
+## 任务页与项目记忆
 
 ```markdown
 ## 契约
@@ -128,9 +133,30 @@ T-001 验收：通过
 - 输入 / 指针：<PROJECT_ROOT>/docs/install/README.md；边界见 B-2/B-3/B-4
 - 边界 / 写域：只写 docs/install/**；不改产品代码、不对外发布
 - 预算 / 停点：≤45 分钟；返工 ≤2 轮；缺前置先回报 leader
+- 相关记忆：M-001（只读该条）
 ```
 
 任务页是成员开工所需的全部上下文：读边界卡 + 本页 + 依赖指针，不看聊天记录也能开始和交付。完整模板在 [`references/templates.md`](skills/leader-orchestration/references/templates.md)。
+
+项目记忆按寿命分层，重要的晋升、琐碎的衰减、按线索取用：
+
+| 层 | 文件 | 默认读？ |
+|---|---|---|
+| 工作记忆 | `BOUNDARIES.md`、`<function>.md`、`<function>/<T-id>.md` | 成员读边界卡 + 本任务页；leader 读边界卡 + 索引 + 任务页 + `MEMORY.md` active |
+| 情景记忆 | `archive/<YYYY-QN>.md` 的 episode 行（importance / tags / 证据 / 晋升） | 默认不读；按任务 ID / 关键词 / 标签检索 |
+| 语义记忆 | `worklists/MEMORY.md`（M-xxx，active / superseded，≤50 行） | leader 读 active；成员只读任务页点名的条目 |
+| 原始证据 | `evidence/`、`runs/` | 只给指针，不整份读；永不删除 |
+
+## DSH 版本要求
+
+**请先看这一句：** 本仓库按 DSH **0.3.0-rc.4** 验证；低于此版本不保证兼容。
+
+- 通用 ACP 通道（`ask_acp`）：需要 DSH 0.3.0-alpha.1 到 0.3.1 之前；旧的 1.0.0 插件在 0.3.0 上已损坏。
+- Cursor 专用通道（`cursor_code`）：需要 DSH 0.2.0-rc.1 以上，Node 22.19 以上或 24 以上。
+- 权限预设与 profile 配置：按 DSH 0.3.0-rc.4 的格式核对；其他版本请先查实际配置格式。
+- 桥接服务（`dsh-bridge-mcp`）：没有 DSH 版本硬限制，但需要可用的 `dsh --profile acp`；本仓库只在 0.3.0-rc.4 上测试。
+
+升级 DSH 后，先确认 `dsh --version`，再跑一次最小验证。完整版本范围见 [兼容矩阵](docs/compatibility.md)。
 
 ## 配置
 
@@ -140,17 +166,15 @@ T-001 验收：通过
 - Qoder CN / OpenCode：见 [`docs/agents/qoder-cn.md`](docs/agents/qoder-cn.md)、[`docs/agents/opencode.md`](docs/agents/opencode.md) 与各自的 `examples/configs/`。
 - 豆包 / Marvis / WorkBuddy：见各自 `bridges/<name>/README.md` 与 [`docs/agents/`](docs/agents/)。
 
-不要提交你的 `cordis.patch.yml`、MCP 配置或 `.env`；仓库的 `.gitignore` 与 [`scripts/check-public-safe.mjs`](scripts/check-public-safe.mjs) 会帮你挡掉常见的本机路径和密钥模式。
-
 ## 边界
 
 - **不是开箱即用的托管服务**：你需要自己安装 DSH、对应 Agent 和登录账号；本仓库不提供模型额度。
-- **桌面桥主要依赖 UI 自动化**（WorkBuddy 另有 headless CLI）：CDP 端口开启时本机程序可控制对应应用；选择器随版本更新会变，升级后先跑冒烟测试。Marvis 桥是实验性的，本轮未重测。
-- **`ask_acp` 子代理是一次性的**：成员在最终回复里用 `【向 leader 请示】` 提问；leader 用同一 profile 带上下文重新委派，不能假定同一子代理会持续在线。
+- **桌面桥主要依赖 UI 自动化**（WorkBuddy 另有 headless CLI）：CDP 端口开启时本机程序可控制对应应用；选择器随版本更新会变，升级后先跑冒烟测试。Marvis 桥是实验性的，未在本仓库复测。
+- **`ask_acp` 子代理是一次性的**：成员在最终回复里用 `【向 leader 请示】` 提问；leader 用同一 profile 带上下文重新委派，不能假定同一子代理会持续在线。可续聊通道用 `session_id` / `continueSession`。
 - **信箱没有推送**：Qoder CN / OpenCode 只在主动调用 `check_inbox` / `wait_for_messages` 时看到新消息；重要任务要在提示词里明确让对方查收件箱。
 - **即梦网页 Agent 是实验脚本**：需要专用 Edge profile 并登录，真实发送会消耗积分；已支持 `--image` 多张参考图上传与 `--attach-only` 只附加不发送，实测过两张描述与三张附加/生成；JPG/WebP 未实测。见 [`docs/agents/jimeng.md`](docs/agents/jimeng.md)。
 - **平台范围**：桌面插件是 Windows-first；`dsh-bridge-mcp` 已在 Windows 上用 Node 24 跑过集成测试，尚未在 Linux/macOS 上复测。GitHub Actions 已配置；首次 `validate` 运行通过（node + skill）。
-- **权限示例默认保守**：公开模板使用 `permission: reject` / `sessionPermission: ask`；[`docs/permissions.md`](docs/permissions.md) 里的 `allow` / `danger-full-access` 是维护者个人设置，不要照抄到不可信环境。
+- **权限默认保守**：公开模板使用 `permission: reject` / `sessionPermission: ask`。维护者本人曾在自己的 DSH Desktop profile 开启 `danger-full-access` + `approval: never`，并让 ACP 子代理使用 `allow`；这是个人设置，不是推荐默认，不要照抄到不可信环境。配置、代价、分层说明与回滚见 [`docs/permissions.md`](docs/permissions.md)。
 - **发布状态**：已推送到 GitHub [LeXiang-Peng/leader-orchestration](https://github.com/LeXiang-Peng/leader-orchestration)；未发布 npm 包。后续更新按 [`docs/publishing.md`](docs/publishing.md) 的检查清单执行。
 
 ## 开发与验证
@@ -174,7 +198,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-skill-tools.ps1
 
 ## Contributing
 
-欢迎提交 issue 或 pull request。新增 Agent 适配前先读 [`docs/bridge-authoring.md`](docs/bridge-authoring.md)；提交前请确保没有真实账号、Cookie、token、本机路径、私聊或会话日志。
+欢迎提交 issue 或 pull request。新增 Agent 适配前先读 [`docs/bridge-authoring.md`](docs/bridge-authoring.md)。
 
 ## License
 

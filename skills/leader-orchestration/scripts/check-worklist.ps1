@@ -35,11 +35,13 @@ catch {
 $budgetBoundary = $budgets.project.boundaryCard
 $budgetIndex = $budgets.project.functionIndex
 $budgetTaskPage = $budgets.project.taskPage
+$budgetMemory = $budgets.project.memory
 $budgetArchive = $budgets.project.archiveIndex
 foreach ($entry in @(
     @('boundaryCard', $budgetBoundary),
     @('functionIndex', $budgetIndex),
     @('taskPage', $budgetTaskPage),
+    @('memory', $budgetMemory),
     @('archiveIndex', $budgetArchive)
   )) {
   $budgetName = $entry[0]
@@ -108,10 +110,17 @@ else {
   }
 }
 
+$memoryPath = Join-Path $worklistsDir 'MEMORY.md'
+if (Test-Path -LiteralPath $memoryPath -PathType Leaf) {
+  $memoryLines = Test-Budget $memoryPath '语义记忆 MEMORY.md' ([int]$budgetMemory.maxLines) ([int]$budgetMemory.maxBytes)
+  $memoryText = ($memoryLines -join "`n")
+  if ($memoryText -notmatch 'M-\d+') { Add-Warning 'MEMORY.md 未包含 M-xxx 条目' }
+}
+
 $indexFiles = @()
 if (Test-Path -LiteralPath $worklistsDir -PathType Container) {
   $indexFiles = @(Get-ChildItem -LiteralPath $worklistsDir -File -Filter '*.md' |
-    Where-Object { $_.Name -notin @('BOUNDARIES.md', 'README.md') })
+    Where-Object { $_.Name -notin @('BOUNDARIES.md', 'README.md', 'MEMORY.md') })
 }
 if ($indexFiles.Count -eq 0) {
   Add-Failure "未找到职能索引 worklists/<function>.md"
@@ -193,6 +202,9 @@ foreach ($page in $taskPages) {
   }
   if ($text -notmatch 'BOUNDARIES\.md') { Add-Failure ("任务页未引用 BOUNDARIES.md：{0}" -f $rel) }
   if ($text -notmatch 'B-[1-5]') { Add-Failure ("任务页未引用边界条目 B-1..B-5：{0}" -f $rel) }
+  if ($text -match '(?m)^\s*-\s*状态[^\n]*[：:]\s*(已完成|已通过|已取消|已终止|已归档)') {
+    Add-Failure ("活跃任务页状态已结束，应先收尾归档并移出活跃索引：{0}" -f $rel)
+  }
   $functionName = Split-Path -Leaf (Split-Path -Parent $page.FullName)
   if ($indexedTaskNames.ContainsKey($page.Name) -and -not (Test-Path -LiteralPath (Join-Path $worklistsDir ($functionName + '.md')) -PathType Leaf)) {
     Add-Failure ("任务页缺少所属职能索引：{0}" -f $rel)

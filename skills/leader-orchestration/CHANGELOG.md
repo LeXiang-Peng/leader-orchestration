@@ -1,8 +1,69 @@
 # leader-orchestration 变更记录
 
-版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6`、`v3.7`、`v3.8` 与当前 `v3.9` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6`、`v3.7`、`v3.8`、`v3.9`、`v3.10`、`v3.11`、`v3.12` 与当前 `v3.13` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
 
-## v3.9（当前）
+## v3.13（当前）
+
+父版本 v3.12｜模式 feedback
+
+### 关键变更
+
+- **worklist 重写为项目记忆系统**（按人类记忆类比分层）：工作记忆（边界卡、活跃索引、任务页）→ 收尾写情景 episode（importance 1–5、tags、证据、晋升）→ importance ≥4 晋升语义记忆 `worklists/MEMORY.md`（M-xxx、active / superseded）→ 低重要性季度折叠；原始证据不删；按任务 ID / 关键词 / 标签检索，不预加载。
+- **新增 `worklists/MEMORY.md`**（≤50 行 / 4KB）与 `importance` 评分（5：安全/权限/支付/数据删除/不可逆/重大事故；4：接口/架构/契约变化、跨任务依赖、可复用解法、严重返工根因；3：可复用；1–2：例行）。仅 ≥4 留完整快照；≤3 只留 episode 行 + 证据指针；被取代只改状态不改正文。
+- **模板与预算同步**：templates.md 新增 4.1 语义记忆模板、任务页加「相关记忆」、归档 episode 模板；context-and-budget.md 文件表加入 MEMORY.md；budgets.json 新增 `project.memory`（50 行 / 4KB）；examples 加 MEMORY.md 与相关记忆示例。
+- **校验增强**：check-worklist.ps1 校验 MEMORY 预算、活跃任务页不得为已完成/已通过/已取消/已终止/已归档状态；不再把 MEMORY.md 当职能索引；validate-skill.ps1 同步校验 memory 预算文档。
+- SKILL.md 新增硬约束 17（记忆分层）、§7.1 加记忆分层条、§9/§11 指向收尾与记忆分层；主文件 181 行 / 26,687 字节（v3.12: 179 行 / 25,676 字节）。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.13` 快照与根目录一致。
+
+## v3.12
+
+父版本 v3.11｜模式 feedback
+
+### 关键变更
+
+- **纠正成本口径（Boss 指定）**：付费成员仅 **Cursor、即梦**；其他成员**默认免费**；**DeepSeek API**（leader 与 leader 派出的 DSH worker / `deepseek-harness`）是宝贵但可用的计量资源。移除“leader 的 token 最宝贵”“付费/免费不可观测”等表述。
+- **新增 leader 注意力纪律与派活辨析**：economy.md 重写为“成本分层、注意力与调度”——成本分层表（付费 / DeepSeek 宝贵计量 / 默认免费）、注意力预算（活跃线程默认 1–2 条、批量、异常才升级）、DeepSeek API 与 leader 注意力纪律、6.4 派活辨析（准确 / 速度 / 经济性取舍、三者来源、反例）。
+- SKILL.md 硬约束 16 改为“成本分层：先保准确，再平衡速度与经济性”；§0 导航与 §5 预算指针同步；members.md 成本口径同步。
+- 主文件 179 行 / 25,676 字节（v3.11: 179 行 / 25,620 字节）；economy.md 224 行 / 21,632 字节。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.12` 快照与根目录一致。
+
+## v3.11
+
+父版本 v3.10｜模式 feedback
+
+### 关键变更
+
+- **成员经济预算集中到单一来源 [references/economy.md](references/economy.md)**：合并散落在 SKILL.md、context-and-budget.md、members.md、scheduling.md 的成本/预算/档位/门禁规则；确立原则“准确性优先，再选最经济；leader 的 token 最宝贵；付费/免费不可观测；不臆造数字”；成本模型、四类上限、leader token 纪律、会话经济、成员预算总表、验证经济学、停点、场景默认与自检统一在一处。
+- **Cursor 与即梦纳入**：Cursor 推理等级/上下文档位（原 context-and-budget.md 第 5 节）与即梦门禁（原 members.md「即梦参考图门禁」）移入 economy.md 第 6.2 / 6.3 节；成员表与各处只留指针。
+- **删除 `references/scheduling.md`**（内容并入 economy.md）；context-and-budget.md 改为只负责上下文窗口与文件卫生（原第 3/4/5 节移出，第 6 节顺延为第 3 节）；members.md 的即梦门禁改为指针；recovery.md、maintenance.md、validate-repo 必填清单同步。
+- 主文件 179 行 / 25,620 字节（v3.10: 180 行 / 25,521 字节）；硬约束 16 改为“经济预算单一来源：先保准确，再选最经济”。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.11` 快照与根目录一致。
+
+## v3.10
+
+父版本 v3.9｜模式 feedback
+
+### 关键变更
+
+- **新增 [references/economy.md](references/economy.md)（调度经济学；v3.10 时名为 scheduling.md，v3.11 起并入并改名）**：把“准确性优先下的 token 最优”落成可执行规则——成本模型、一个任务一个会话（任务内续聊、任务间新开）、`ask_acp` 一次性 vs `ask_dsh` 的 `session_id` / `cursor_code` 的 `continueSession`、通道差异表、不频繁轮询/不取 thoughts、任务粒度、模型档位、验证经济学、停点、按场景默认调度与派工前自检。
+- **按 Anthropic Agent Skills 规范重构**：§0 改为“需要时读什么”的渐进披露导航表；新增硬约束 16（按任务定会话、先算 token 再调度）；§7.2/§8/§9/§11 去掉与 references 重复的细则，改为最短规则 + 指针；§13 技能维护细则移入 [references/maintenance.md](references/maintenance.md)；members.md 新增 `ask_dsh` 行；recovery.md 增加可续聊通道处置；超过 100 行的 references 补目录。
+- **预算收紧**：`scripts/budgets.json` 主文件上限改为 ≤185 行 / 27,000 字节；主文件 180 行 / 25,521 字节（v3.9: 183 行 / 27,436 字节）。
+- `scripts/validate-repo.mjs` 必填清单加入 `references/economy.md`（v3.10 时为 scheduling.md）与 `references/maintenance.md`。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.10` 快照与根目录一致。
+
+## v3.9
 
 父版本 v3.8｜模式 feedback
 
