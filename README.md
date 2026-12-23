@@ -9,7 +9,7 @@
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#边界)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933)](#快速开始)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Skill v3.7](https://img.shields.io/badge/skill-v3.7-8b5cf6)](skills/leader-orchestration/SKILL.md)
+[![Skill v3.9](https://img.shields.io/badge/skill-v3.9-8b5cf6)](skills/leader-orchestration/SKILL.md)
 
 </div>
 

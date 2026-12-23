@@ -44,6 +44,8 @@ const requiredFiles = [
   'skills/leader-orchestration/snapshots/v3.5/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.6/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.7/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.8/SKILL.md',
+  'skills/leader-orchestration/snapshots/v3.9/SKILL.md',
   'bridges/dsh-doubao/index.js',
   'bridges/dsh-doubao/package.json',
   'bridges/dsh-doubao/README.md',

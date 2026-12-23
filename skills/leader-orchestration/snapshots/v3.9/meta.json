@@ -1,0 +1,15 @@
+{
+    "version":  "v3.9",
+    "parent_version":  "v3.8",
+    "mode":  "feedback",
+    "source":  "Boss：参考 Anthropic 的 Agent Skills，优化一下这个技能。",
+    "trigger":  "按 Anthropic《Equipping agents with Agent Skills》与 Agent Skills 写作规范做可用性优化。",
+    "changes":  [
+                    "description 开头增加「多 Agent 编排」触发词",
+                    "正文顶部新增一行默认流程",
+                    "§7.1 工作清单细则压缩为 4 条，细节指向 worklist.md",
+                    "§4.6 任务页维护方式改指 worklist.md 第 9 节",
+                    "主文件 183 行 / 27,436 字节（v3.8: 182 行 / 28,258 字节）"
+                ],
+    "timestamp":  "2026-12-23T16:03:20+08:00"
+}

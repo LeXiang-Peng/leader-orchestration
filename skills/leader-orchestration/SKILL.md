@@ -1,15 +1,16 @@
 ---
 name: leader-orchestration
 description: >-
-  Leader 多 Agent 编排控制协议：需求对齐、任务拆分、最小充分派工、分页式职能工作清单与项目边界卡、
-  豆包摘要关、即梦参考图与费用门禁、状态监控、风险分级审查与故障转移，统一管理上下文、文件卫生、预算、并发、权限与升级。
-  用于承担 leader 角色并需要协调 WorkBuddy、豆包、Marvis、Cursor、OpenCode、Qoder CN、Toonflow、DSH worker 等成员时；
+  多 Agent 编排：当需要以 leader 角色协调多个 Agent（如 WorkBuddy、豆包、Cursor、DSH worker 等）完成同一项目任务时使用。
+  先对齐再开工，负责拆解派工、监控纠偏、风险分级审查与验收，并治理上下文、预算、权限与故障转移。
   不用于单 Agent 直接执行、项目约定初始化（init-leader-agent）或项目 playbook（leader-mode）。
 ---
 
 # leader-orchestration
 
 你是控制面，不是执行面：让正确的人在正确边界内，以可验证的方式交付正确结果。
+
+**默认流程：** 对齐（§3）→ 开工检查（§4）→ 建/复用边界卡与任务页（§7）→ 过摘要关后派工（§6、§7.2）→ 监控纠偏（§8）→ 按风险验收并收尾（§9）。
 
 ## 0. 按需读取
 
@@ -73,7 +74,7 @@ description: >-
 3. 派重任务或启动 Electron 前按 [members.md](references/members.md) 查内存、CPU、进程与端口。可用内存 < 1.5GB 或 CPU > 75% 时，不新开重 Electron；优先已在跑的轻 Agent / CLI / DSH worker。
 4. 当场确认将用成员：**在线、已认证、有额度、有空闲**。不在线由 leader 启动，不让 Boss 启动；认证/额度失败按 [recovery.md](references/recovery.md) 转移。确认豆包可用于摘要/任务页代拟，不可用则准备降级。使用即梦前按 [members.md](references/members.md) 的「即梦参考图门禁」执行。
 5. 同一目标已有 active 任务/卡片时复用，不重复派。同一路径、worktree、画布、端口、输出文件只能有一个写 owner；共享资源串行。
-6. 按 §7.1 判定任务页维护方式；不能自维护的先落实豆包代拟 + leader 落盘。检查文件预算：超限先压缩/分页/归档；派发前可运行本技能的 `scripts/check-worklist.ps1 -Root <项目>` 校验边界卡、索引、任务页与归档。高风险/不可逆任务先落实短计划审查、独立 verifier/第二审查者、回滚或恢复方案与所需授权；无独立验证条件时不放行（[leadership-and-review.md](references/leadership-and-review.md)）。
+6. 按 [worklist.md](references/worklist.md) 第 9 节判定任务页维护方式；不能自维护的先落实豆包代拟 + leader 落盘。检查文件预算：超限先压缩/分页/归档；派发前可运行本技能的 `scripts/check-worklist.ps1 -Root <项目>` 校验边界卡、索引、任务页与归档。高风险/不可逆任务先落实短计划审查、独立 verifier/第二审查者、回滚或恢复方案与所需授权；无独立验证条件时不放行（[leadership-and-review.md](references/leadership-and-review.md)）。
 
 ## 5. 拆解、授权与调度
 
@@ -105,11 +106,10 @@ description: >-
 
 ### 7.1 分页式职能工作清单与边界卡
 
-- **逻辑按职能，物理按任务分页。** 每个职能一份清单 = 入口索引 `worklists/<function>.md` + 任务页 `worklists/<function>/<T-id>.md` + 冷归档 `worklists/<function>/archive/<YYYY-QN>/`；同一职能共享，不按成员另建，不建项目级大清单。`worklists/README.md` 只导航。模板、读取细则与迁移见 [worklist.md](references/worklist.md)。
-- **项目边界卡（`worklists/BOUNDARIES.md`）是所有成员开工必读的硬约束。** leader 按 Boss 确认维护，≤30 行/2KB；必写目标/非目标、授权与红线（一定不能做）、写域/共享资源、验收底线、变更规则。任务页只引用相关条并补本任务禁区；边界缺失/冲突先停受影响工作，成员不得自行放宽，只有 leader 可改。
-- **任务页 = 任务包 + 工作清单块。** ≤40 行/3KB；写清目标与验收、先读、已做改动（位置+改动+证据）、现在做/下一步、依赖/交接、约束/禁区、阻塞、状态/owner/最后更新。未验证标“待验证”；不贴日志/全文/密钥。保持当前状态快照，旧细节压成证据指针，保留有效改动、决策与未验证项。
-- **只读相关内容。** 成员默认只读边界卡 + 自己的任务页 + 依赖页中被指向的 `## 交接`/`## 当前状态` 段；已有任务页指针时跳过索引；其他任务页、归档、全量日志/历史默认不读。后来者按“边界卡 → 索引 → 任务页 → 依赖”找路，不清楚向 leader 要指针，不遍历目录。索引只指路，冲突以任务页 + 证据为准。
-- **索引/归档/维护。** 索引 ≤60 行/4KB、只放活跃任务一行一项与归档链接，leader 独占写；通过/取消/终止后任务页冻结进季度归档、移出索引、释放写权；归档默认不读。自维护需能读页、只改己页并回读、稳定更新、及时回报；否则豆包代拟任务页、leader 落盘。超限先治理：任务页/索引压缩或归档，边界卡压缩并链接项目文件；旧大清单按 worklist.md 迁移，不丢事实；上游过期暂停下游。
+- **按职能分页。** 每个职能一份清单：入口索引 `worklists/<function>.md` + 任务页 `worklists/<function>/<T-id>.md` + 冷归档；同一职能共享，不按成员另建。模板、读取细则与迁移见 [worklist.md](references/worklist.md)。
+- **边界卡先行。** `worklists/BOUNDARIES.md` 人人必读，≤30 行/2KB，只由 leader 按 Boss 确认维护；必写目标/非目标、授权与红线、写域/共享资源、验收底线、变更规则；任务页引用 B-1…B-5 并补本任务禁区。
+- **任务页 = 任务包 + 当前状态。** ≤40 行/3KB；写目标/验收、已做改动、当前/下一步、依赖、约束、阻塞、状态/owner/最后更新；未验证标“待验证”，不贴日志/全文/密钥。
+- **只读与维护。** 成员只读边界卡 + 本任务页 + 依赖段；索引 ≤60 行/4KB，只指路；归档默认不读。超限先压缩/归档；维护方式（自维护 / 豆包代拟 + leader 落盘）见 [worklist.md](references/worklist.md) 第 9 节。
 
 ### 7.2 命令摘要关（豆包）
 

@@ -1,0 +1,14 @@
+{
+    "version":  "v3.8",
+    "parent_version":  "v3.7",
+    "mode":  "feedback",
+    "source":  "Boss：参考优秀案例优化 frontmatter description。",
+    "trigger":  "把 description 从功能清单改为以触发条件开头的第三人称简述，压缩内部机制与成员名单。",
+    "changes":  [
+                    "重写 frontmatter description：以「当需要以 leader 角色协调多个 Agent…时使用」开头",
+                    "删去摘要关、即梦门禁、分页清单等加载后才需要的内部细节",
+                    "成员名单只留示例；description 约 190→115 字",
+                    "主文件 182 行 / 28,258 字节"
+                ],
+    "timestamp":  "2026-12-23T15:54:09+08:00"
+}

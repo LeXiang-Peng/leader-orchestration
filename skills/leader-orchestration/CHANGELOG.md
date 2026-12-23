@@ -1,8 +1,34 @@
 # leader-orchestration 变更记录
 
-版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6` 与当前 `v3.7` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6`、`v3.7`、`v3.8` 与当前 `v3.9` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
 
-## v3.7（当前）
+## v3.9（当前）
+
+父版本 v3.8｜模式 feedback
+
+### 关键变更
+
+- **参考 Anthropic《Equipping agents with Agent Skills》与 Agent Skills 写作规范**：description 开头增加「多 Agent 编排」触发词；正文顶部新增一行默认流程；§7.1 工作清单细则压缩为 4 条并指向 `worklist.md`；§4.6 任务页维护方式改指 `worklist.md` 第 9 节。
+- 主文件 183 行 / 27,436 字节（v3.8: 182 行 / 28,258 字节）。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.9` 快照与根目录一致。
+
+## v3.8
+
+父版本 v3.7｜模式 feedback
+
+### 关键变更
+
+- **重写 frontmatter description**：参考 Agent Skills 描述规范（第三人称、先说何时使用、保留触发关键词、压缩内部机制），从约 190 字压到约 115 字。以「当需要以 leader 角色协调多个 Agent…时使用」开头，删去摘要关、即梦门禁、分页清单等加载后才需要的内部细节；成员名单只留示例。
+- 主文件 182 行 / 28,258 字节，仍在 195 行 / 30,000 字节预算内。
+
+### 验证
+
+- `scripts/validate-skill.ps1`、`scripts/check-worklist.ps1 -Root examples`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 全部通过；`v3.8` 快照与根目录一致。
+
+## v3.7
 
 父版本 v3.6｜模式 feedback
 
