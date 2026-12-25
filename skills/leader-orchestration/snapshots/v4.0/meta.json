@@ -1,0 +1,23 @@
+{
+    "version":  "v4.0",
+    "parent_version":  "v3.13",
+    "mode":  "feedback",
+    "source":  "Boss: 按证据与工程原则重构 leader-orchestration，并按独立审查意见修复；按 Boss 指定结构化成本口径",
+    "trigger":  "Boss 指定 Cursor 与即梦为付费成员并要求结构化持久化；按五轮成本口径专项审查意见修复",
+    "changes":  [
+                    "能力探测与单 Agent 模式",
+                    "硬约束 17 -\u003e 6，控制面优先并允许 L0 小任务直接执行",
+                    "L0/L1/L2 唯一簿记矩阵，全库启用时/仅 L2 限定",
+                    "对齐按风险缩放与 L2 显式假设",
+                    "移除强制豆包摘要关",
+                    "环境解耦并恢复 mcp__dshbridge__* 工具名",
+                    "结果度量闭环：metrics schema + check-metrics 严格类型 + summarize 先校验",
+                    "check-worklist 按需化、预算补全、索引按解析后路径匹配",
+                    "本机 start-member 参数/环境变量支持",
+                    "new-version -Force 修复",
+                    "新规则标注为待验证假设",
+                    "成本口径结构化：references/cost-policy.json（Cursor/即梦付费；deepseek-api 计量；其他默认免费；即梦每次付费调用仍确认预算；未说明使用方式按保守默认）",
+                    "成本口径校验加固：拒绝 null/空 JSON 与大小写变体、钉住已知条目 billing、别名/ID 跨条目唯一、资源预算布尔、顶层/defaults/条目/嵌套键均区分大小写、tiers 拒绝未知档位"
+                ],
+    "timestamp":  "2026-12-25T22:16:19+08:00"
+}

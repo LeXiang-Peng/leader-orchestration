@@ -2,8 +2,8 @@
   "schema": 1,
   "skill": {
     "main": {
-      "maxLines": 185,
-      "maxBytes": 27000
+      "maxLines": 180,
+      "maxBytes": 18000
     }
   },
   "project": {
@@ -26,6 +26,14 @@
     "archiveIndex": {
       "maxLines": 100,
       "maxBytes": 8192
+    },
+    "runLedger": {
+      "maxLines": 80,
+      "maxBytes": 6144
+    },
+    "worklistReadme": {
+      "maxLines": 30,
+      "maxBytes": 2048
     }
   }
 }

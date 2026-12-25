@@ -1,0 +1,1 @@
+{"task":"T-001-DOCS","level":"L2","mode":"orchestrated","reworkRounds":1,"firstPassAccept":false,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":42,"tokens":null,"calls":null,"failureCause":"none","lesson":"边界卡写明写域后未出现并发冲突；验收前先跑确定性校验可减少返修"}

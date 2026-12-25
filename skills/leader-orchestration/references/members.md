@@ -1,63 +1,53 @@
-# 成员、运行时与接入
+# 成员、运行时与接入（示例适配）
 
-> 本文件按需读取，不常驻主文件。环境、端口和登录态会变：每次派前现场探测，不沿用旧状态。
+> 本文件按需读取，不常驻主文件。**环境、端口、登录态、可用性会变**：每次派前现场探测，不沿用旧状态；**成本属性不靠探测，读 [cost-policy.json](cost-policy.json)**。下表是常见通道的示例，不是硬性清单；没有的成员可以按第 6 节接入，或在单 Agent 模式下直接用通用通道。
 
-**目录：** 1. 选择顺序 · 2. 成员表 · 3. Marvis 控制 · 4. Windows 负载检查 · 5. DSH worker 卡片流程 · 6. 新增成员 Agent 与接入
+**目录：** 1. 选择顺序 · 2. 成员表 · 3. 状态与启动 · 4. 负载检查 · 5. DSH worker 卡片流程 · 6. 新增成员与接入
 
 ## 1. 选择顺序
 
-有额度且空闲时：
+有额度且空闲时，按“任务匹配 + 成本 + 可验证”选人：
 
-1. 跨文件编码、重构、调试、测试：Cursor（主力）；备选 Qoder CN（桌面 IDE）→ OpenCode（轻量/无头）→ DSH worker。
-2. 项目内实现、审查、调研，挂卡续跑：DSH worker。
-3. 本机文件整理、文档成稿、界面任务：WorkBuddy；启停进程/跑命令由 DSH 宿主 shell 做。
-4. 网络检索、通用问答、文案：豆包。
-5. 跨应用操作、本机文件任务：Marvis（实验性）。
-6. 画布、节点、短剧、图像视频：Toonflow；内置 Agent 用 `providerId:"deepseek"`、`modelId:"deepseek-flash"`。
-7. 图片/视频生成、创意策划：即梦 Agent（网页模式，专用 Edge CDP 9225）；使用前先过 [economy.md](economy.md) 的「即梦门禁」。
-8. 一次性委派：`ask_acp`（`cursor-agent` / `deepseek-harness`）。
+1. 跨文件编码、重构、调试、测试：编码型 Agent（如 Cursor、Qoder CN、OpenCode、DSH worker）。
+2. 项目内实现、审查、调研，挂卡续跑：DSH worker（需已注册项目的 leader 会话）。
+3. 本机文件整理、文档成稿、界面任务：本机型 Agent（如 WorkBuddy、Marvis）。
+4. 网络检索、通用问答、文案初稿：轻量/低额度通道（现场探测，如豆包仅作示例）。
+5. 画布、节点、短剧、图像视频生成：领域工具（如 Toonflow）；付费生成工具按 [economy.md](economy.md) 第 6.2 节门禁。
+6. 一次性委派：`ask_acp` 或通用子代理通道；可续聊的用对应会话句柄。
+7. 单 Agent 能完成的：不必派；直接用本会话工具做（见主文件 §1）。
 
-豆包另承担两个固定辅助职责：**每次 leader 命令的摘要**、**不能自维护成员所属职能任务页的代拟**。它是辅助角色，不因此成为任务 owner。
+## 2. 成员表（示例）
 
-## 2. 成员表
-
-| 成员 | 能力边界（适合 / 不接） | 调用方式 | 启动 / 在线 | 限制与额度 |
+| 成员/通道 | 适合 / 不接 | 调用方式 | 启动 / 状态 | 限制 |
 |---|---|---|---|---|
-| WorkBuddy | 本机文件整理、文档成稿、界面任务；不接启停进程、跑命令/测试 | GUI：`wb_gui_status` → `wb_gui_send` → `wb_gui_read`；无界面：`wb_run_agent` / `wb_job_*` | `wb_gui_status`；缺端口用 `wb_gui_relaunch`（9223） | WorkBuddy 账号；沙箱内不能启进程；界面可能卡「待响应请求」；无界面需 `codebuddy` 登录；重启后先 `wb_gui_sessions` → `wb_gui_open` |
-| 豆包 | 网络检索、通用问答、文案初稿；**命令摘要、不能自维护成员所属职能任务页的代拟**；不接本机文件、仓库、命令 | `doubao_status` → `doubao_new_chat` → `doubao_send` → `doubao_read` | `doubao_status`；缺端口用 `doubao_relaunch`（9222） | 豆包客户端账号；不能直接读写本机文件，代拟任务页时由 leader 传原文并核验落盘；选择器随版本变 |
-| Marvis | 跨应用操作、本机文件任务、日常助理（实验性）；不接稳定编码/工程长链路 | `marvis_status` → `marvis_send` → `marvis_read`；`marvis_new_chat` | `marvis_launch`（CDP 9333）；进程与服务控制见本文「Marvis 控制」 | Marvis 客户端账号；`marvis_send` 可能先返回「等待模型响应」占位，以 `marvis_read` 为准 |
-| Cursor | 主力编码：跨文件实现、重构、调试、测试；不接纯检索/文案 | `cursor_code`；一次性 `cursor_subagent` | Cursor Agent CLI；登录失效用 `agent login` | Cursor 账号；父模型与 Cursor 模型分开；推理等级与上下文见 [economy.md](economy.md) 第 6.2 节 |
-| OpenCode | 备选编码：单文件改动、脚本、快速验证（可无头 CLI）；不接大型重构 | `mcp__dshbridge__send_message(to:"opencode")`（提醒 `check_inbox`）；或 `opencode-cli run` | 本技能 `scripts/start-member.ps1 -Member opencode`；`mcp__dshbridge__list_agents` 看 online | OpenCode 账号；信箱拉取式；每个项目的 MCP 实例都注册为 `opencode`；认证与模型用 `opencode-cli auth list` / `models` 现场探测 |
-| Qoder CN | 桌面 IDE 编码：多文件实现、跑测试、需 GUI 交互的任务；不接无人值守/纯 CLI | `mcp__dshbridge__send_message(to:"qoder")`（提醒 `check_inbox`） | 本技能 `scripts/start-member.ps1 -Member qoder`；`mcp__dshbridge__list_agents` 看 online | Qoder CN 账号；无 CLI，需 GUI 会话；工具调用在界面弹确认 |
-| Toonflow | 画布/节点编排、短剧、图像视频生成；不接通用编码/文件整理 | `mcp__toonflow__*`（先 `getAppState`） | 保持 Toonflow 运行（MCP 10588）；关闭后从 Toonflow 安装目录的 `startupLauncher.exe` 启动 | 默认 provider 无额度时用 DeepSeek 自定义供应商 `deepseek`（`deepseek-flash` / `deepseek-v4-pro`）；工具缺失时重载 `dsh-toonflow-mcp`；`openProject` 的 target 只传 `connectionId` |
-| 即梦 Agent | 图片/视频生成、创意策划（网页 Agent，按页面实际扣费/消耗积分）；不接编码/本机文件 | 专用 Edge CDP 9225 + `jimeng-enter-agent.mjs` / `jimeng-send-test.mjs`（`--image` 可重复；`--attach-only` 只验证附加） / `cdp-eval.mjs` | 专用 Edge：`--remote-debugging-port=9225 --user-data-dir=<EDGE_PROFILE_DIR>`（独立配置目录，不写死本机路径）；登录由用户在页面完成 | **使用前必过 [economy.md](economy.md) 的「即梦门禁」**；官方 CLI 受会员限制；首页数秒后跳转，需立即点「Agent 模式」；输入框 `[contenteditable="true"][aria-label="提示词"]`，提交 `button[aria-label="生成"]`；**不能维护任务页，走豆包代拟其所属职能任务页（如美术）** |
-| DSH worker | 项目内实现、审查、调研（挂卡常驻可续跑）；不接跨项目/未注册项目 | `create_card` / `spawn_worker` / `message_worker` / `read_worker_session` / `list_workers` / `list_worker_models` | 仅已注册项目的 leader 会话（主文件「开工快照与派前检查」） | DSH 模型额度；完成自动唤醒，不空等 `wait_agent` |
-| ACP（`ask_acp`） | 一次性委派已装 ACP Agent（cursor-agent / deepseek-harness）做编码、调研、审查；不接多轮追问（同 profile 重派） | `ask_acp`（profile `cursor-agent` / `deepseek-harness`）；UI ACP 面板多轮 | `ask_acp` 拉起子进程 | 只接入已配置且信任的 profile；一次问答不能 follow-up，追问用同 profile 重新委派；permission/sessionPermission `allow` |
-| DSH ACP（`ask_dsh`） | 经 dsh-bridge-mcp 驱动独立 `dsh --profile acp` worker 做编码、调研、审查；可同任务续聊 | `mcp__dshbridge__ask_dsh` → `dsh_result` / `dsh_cancel` / `list_dsh_sessions` | 桥自动起 worker；`mcp__dshbridge__bridge_status` 看状态 | 默认新会话；带 `session_id` 续聊（任务内）；同一会话串行，忙时等 `dsh_result` 或 `dsh_cancel`；空闲 10 分钟关 worker，可 resume；`approve_permissions` 默认 true；与 Desktop 分开计会话、共用账号额度 |
+| DSH worker | 项目内实现、审查、调研、挂卡常驻可续跑；不接未注册项目 | `create_card` / `spawn_worker` / `message_worker` / `read_worker_session` / `list_workers` | 仅已注册项目的 leader 会话；完成自动唤醒 | DSH 模型额度；挂着 active 卡时不能接别的活 |
+| 通用子代理 | 一次性并行、隔离上下文、只读调研 | `subagent` / `cursor_subagent` / `workflow` | 由当前会话启动 | 是否可续聊/可用工具以本会话实际为准 |
+| ACP（`ask_acp`） | 一次性委派已配置的 ACP Agent | `ask_acp`（profile 名按现场配置） | 拉起子进程 | 不能 follow-up；追问用同 profile 带上下文重派 |
+| WorkBuddy | 本机文件整理、文档成稿、界面任务；不接启停进程、跑命令/测试 | GUI：`wb_gui_status` → `wb_gui_send` → `wb_gui_read`；无界面：`wb_run_agent` / `wb_job_*` | `wb_gui_status`；缺端口用 `wb_gui_relaunch` | 账号/登录现场确认；界面可能卡在待响应请求 |
+| 豆包 | 检索、问答、文案初稿；可选做命令压缩或任务页代拟；不接本机文件/命令 | `doubao_status` → `doubao_new_chat` → `doubao_send` → `doubao_read` | `doubao_status`；缺端口用 `doubao_relaunch` | 不能直接读写本机文件；选择器随版本变；**不是强制摘要关** |
+| Marvis | 跨应用操作、本机文件任务（实验性）；不接稳定工程长链路 | `marvis_status` → `marvis_send` → `marvis_read`；`marvis_new_chat` | `marvis_launch` | 客户端账号；占位回复以 `marvis_read` 为准 |
+| Cursor | 编码：跨文件实现、重构、调试、测试 | `cursor_code`；一次性 `ask_acp` / `cursor_subagent` | CLI/ACP；登录现场探测 | 账号额度；档位见 [economy.md](economy.md) 第 6.1 节 |
+| OpenCode | 单文件改动、脚本、快速验证（可无头 CLI） | 信箱 `mcp__dshbridge__send_message(to:"opencode")`（提醒 `mcp__dshbridge__check_inbox`）或 CLI | `scripts/start-member.ps1 -Member opencode`；`mcp__dshbridge__list_agents` 看在线 | 信箱拉取式；认证/模型现场探测 |
+| Qoder CN | 桌面 IDE 编码、多文件实现、跑测试、需 GUI 交互；不接无人值守 | 信箱 `mcp__dshbridge__send_message(to:"qoder")`（提醒 `mcp__dshbridge__check_inbox`） | `scripts/start-member.ps1 -Member qoder`；`mcp__dshbridge__list_agents` 看在线 | 无 CLI，需 GUI 会话；工具调用在界面弹确认 |
+| Toonflow | 画布/节点编排、短剧、图像视频生成；不接通用编码/文件整理 | `mcp__toonflow__*`（先 `getAppState`） | 保持运行；关闭后从 `<TOONFLOW_HOME>\startupLauncher.exe` 启动 | 默认 provider 无额度时可切其他供应商；切换供应商若改变计费方式，先在 `cost-policy.json` 登记成本属性，未登记按默认免费，不凭供应商名推断；工具缺失时重载对应 MCP |
+| 即梦 Agent | 图片/视频生成、创意策划（网页 Agent，按页面实际扣费/扣积分）；不接编码/本机文件 | 专用 Edge CDP + `bridges/jimeng-web` 脚本（`--attach-only` 只验证附加） | 专用 Edge：`--remote-debugging-port=9225 --user-data-dir=<EDGE_PROFILE_DIR>`；登录由用户在页面完成 | 使用前按 [economy.md](economy.md) 第 6.2 节门禁；不能维护任务页，由 leader/助手代拟所属职能任务页 |
+| DSH ACP（`mcp__dshbridge__ask_dsh`） | 经桥驱动独立 ACP worker 做编码、调研、审查；可同任务续聊 | `mcp__dshbridge__ask_dsh` → `mcp__dshbridge__dsh_result` / `mcp__dshbridge__dsh_cancel` / `mcp__dshbridge__list_dsh_sessions` | 桥自动起 worker；`mcp__dshbridge__bridge_status` 看状态 | 默认新会话；带 `session_id` 续聊；同一会话串行；与桌面分开计会话、共用账号额度 |
 
-### 经济预算
+**信箱（OpenCode / Qoder CN 等）**：`mcp__dshbridge__list_agents` 看在线，`mcp__dshbridge__send_message` 投递，`mcp__dshbridge__wait_for_messages` / `mcp__dshbridge__check_inbox` 收回复。以上桥工具实际暴露名以现场工具目录为准（本机为 `mcp__dshbridge__*` 前缀）；裸 `send_message` / `list_agents` 是子代理树工具，不是信箱工具。信箱是拉取模型：消息只入收件箱，不推送唤醒，需对方在会话里查收件箱。
 
-成本口径（Boss 指定）：付费成员仅 Cursor、即梦；其他成员默认免费；DeepSeek API（leader 与 DSH worker）是宝贵但可用的计量资源。经济预算、模型档位、即梦门禁统一见 [economy.md](economy.md)；本文件只写能力边界与接入。
+**成本口径（Boss 已指定，结构化于 [cost-policy.json](cost-policy.json)，无需每次重复）：** 派工前按 `members` → `resources` → `defaults.unlistedMembers` 顺序查表；成本属性不靠现场探测。付费工具调用门禁见 [economy.md](economy.md) 第 6.2 节。
 
-**信箱（OpenCode / Qoder CN）**：`mcp__dshbridge__list_agents` 看在线，`send_message` 投递，`wait_for_messages` / `check_inbox` 收回复。信箱是拉取模型：消息只入收件箱，不推送唤醒，必须让对方在会话里 `check_inbox`。
+**工作清单能力**：L2 任务按 [worklist.md](worklist.md) 第 12 节现场判定成员能否维护所属职能任务页；有文件工具且能回读的通常自维护，网页 Agent 回报事实由 leader 代拟落盘。索引、归档、边界卡由 leader 维护。
 
-**工作清单能力**：工作清单按职能划分、按任务分页（`worklists/<function>.md` 索引 + `worklists/<function>/<T-id>.md` 任务页）；派前按 [worklist.md](worklist.md) 的四个条件现场判定该成员能否维护**所属职能的任务页**。有文件工具且能回读核验的成员通常自维护；豆包、即梦等不能直接读写任务页的成员走豆包代拟 + leader 落盘。索引、归档、边界卡由 leader 维护。豆包自己的任务页也在其所属职能中照此办理。不能因为成员是网页 Agent 就省略任务页义务；它必须回报有证据的改动事实。
+## 3. 状态与启动
 
-**启动**：成员不在线时由 leader 自己启动，不要让 Boss 去启动。`scripts/start-member.ps1 -Member qoder` / `-Member opencode` 会清除继承的 `ELECTRON_RUN_AS_NODE=1`（否则 Electron 成员会按 Node 跑并立即退出），等 `~/.dsh-bridge/mailbox.json` 出现存活 pid；已在线直接返回。可执行文件路径不写死：用 `-QoderExe` / `-OpenCodeExe` / `-OpenCodeCliDir` 或环境变量 `LEADER_QODER_EXE` / `LEADER_OPENCODE_EXE` / `LEADER_OPENCODE_CLI_DIR` 指定，脚本帮助里有占位示例。其他成员按「启动 / 在线」列操作。
+- 成员不在线时由 leader 自己启动，不让 Boss 去启动。
+- 示例启动脚本：`scripts/start-member.ps1 -Member qoder` / `-Member opencode`。脚本会清除继承的 `ELECTRON_RUN_AS_NODE=1`（否则 Electron 成员会按 Node 跑并立即退出），并等待信箱出现存活 pid；已在线直接返回。可执行文件路径不写死：用 `-QoderExe` / `-OpenCodeExe` / `-OpenCodeCliDir` 或环境变量 `LEADER_QODER_EXE` / `LEADER_OPENCODE_EXE` / `LEADER_OPENCODE_CLI_DIR` 指定。
+- 其他成员按“启动 / 状态”列操作；端口、进程、登录态每次现场探测。
 
-## 3. Marvis 控制
+## 4. 负载检查（Windows 示例）
 
-Marvis 可完全控制：启动、派任务、读回复、新对话、结束进程、重启、停启服务。
-
-- **启动 / 状态**：`marvis_launch` → CDP 9333；`marvis_status` 看 composer，`marvis_read` 读对话。
-- **派任务**：`marvis_send`；reply 若停在「等待模型响应」，继续用 `marvis_read` 取最终回复。`marvis_new_chat` 开新对话。
-- **结束进程**：默认权限 `Stop-Process` 被拒；用 `Start-Process powershell -Verb RunAs` 提权后结束 `Marvis.exe` / `MarvisHost.exe` / `MarvisAgent.exe` / `MarvisMCP.exe`（`MarvisSvr` 服务仍在）。
-- **重启**：结束后 `marvis_launch` 重新拉起，`marvis_status` 确认 CDP 恢复。
-- **服务**：提权后 `Stop-Service MarvisSvr -Force` / `Start-Service MarvisSvr`；停服务期间 Marvis 页面仍可操作。
-
-## 4. Windows 负载检查
-
-派重任务或启动 Electron 前先查：
+派重任务或启动重应用前先查：
 
 ```powershell
 Get-CimInstance Win32_OperatingSystem | Select-Object FreePhysicalMemory,TotalVisibleMemorySize
@@ -66,15 +56,7 @@ Get-Process | Where-Object { $_.ProcessName -match 'WorkBuddy|Doubao|Marvis|Curs
 Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $_.LocalPort -in 9222,9223,9333,10588 }
 ```
 
-阈值与动作：
-
-| 条件 | 动作 |
-|---|---|
-| 可用内存 < 1.5GB 或 CPU > 75% | 不启动新的重 Electron；优先已在运行的 Agent / CLI |
-| 需要重应用 | 一次只启一个；先查已有端口/进程/内存。豆包、WorkBuddy、Marvis、Toonflow 都算重应用 |
-| 负载已高 | 关掉空闲重应用（Marvis 进程需管理员提权才能结束） |
-
-`FreePhysicalMemory` 单位是 KB（1.5GB ≈ 1572864）。CPU 采样是否即时需现场探测。轻重排序：CLI / 已运行 GUI 对话 < Cursor CLI 编码 < 新开 Electron < 同时开多个 Electron。
+可用内存 < 1.5GB 或 CPU > 75% 时不启动新的重 Electron，优先已在运行的轻通道；需要重应用时一次只启一个；负载高时关掉空闲重应用。`FreePhysicalMemory` 单位是 KB（1.5GB ≈ 1572864）。
 
 ## 5. DSH worker 卡片流程
 
@@ -84,33 +66,24 @@ Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object 
 2. `create_card`：记下目标、验收、输出指针。
 3. `spawn_worker`：给短 `name`；挂卡则同时给 `cardId` + `slot`（卡须 `active`）。这一步只建会话，不产生模型调用。
 4. `message_worker`：投递第一条任务。挂着未完成卡时 `cardId` 必填且一致。
-5. 完成靠机制唤醒，不轮询空等。盘点用 `list_workers`；排错用 `read_worker_session`（只读、不唤醒）。
-6. 验收通过后把卡片标 `done`（或归档）：槽位自动释放，worker 可接新活。重开卡片不恢复绑定，需重新指派。
+5. 完成靠机制唤醒，不轮询空等；盘点用 `list_workers`；排错用 `read_worker_session`（只读、不唤醒）。
+6. 验收通过后把卡片标 `done`（或归档）：槽位自动释放；重开卡片不恢复绑定，需重新指派。
 
-同一轮可连派多个无共享写入的 worker。挂着 `active` 卡的 worker 不能接别的活。
+同一轮可连派多个无共享写入的 worker；挂着 `active` 卡的 worker 不能接别的活。
 
-## 6. 新增成员 Agent 与接入
+## 6. 新增成员与接入
 
 先做能力探测，再选最薄的接入层；优先复用现成协议与插件，不要每来一个成员就写一套专用插件。
 
-### 6.1 接入路径（由薄到厚）
-
-| 成员形态 | 首选接入 | 需要改什么 / 注意 |
+| 成员形态 | 首选接入 | 注意 |
 |---|---|---|
-| DSH 原生 worker（用 DSH 模型与内建工具） | 在项目 `SLOTS.md` 增加 `## <槽位名>` 角色节；可按角色设置默认 `model` / `effort`；由 `leader-mode` 的 `spawn_worker` 派工 | 只改 `SLOTS.md`（项目需已注册、当前会话为 leader）；不必写插件 |
-| 支持 MCP 的外部 Agent / 工具 | `@deepseek-ai/dsh-mcp-client` 的 config-only bundle（参考本机 `dsh-toonflow-mcp`）：`serverName` + `transport: stdio \| streamable-http` + 启动参数或 URL | 一个配置 bundle；凭证放运行时文件 / credential，不写进聊天或 DSH 配置明文；`failOnStartupError` 按需设置 |
-| 支持 ACP 的编码 Agent | 用本机已装的 `@miorin/dsh-acp-agents`（`ask_acp` + 交互式多轮 ACP 面板）；Cursor 专用 `dsh-cursor-dev` 为备选 | 在 profile 的 `cordis.patch.yml` 中配 `dsh-acp-agents.profiles`（含 `permission`、`sessionPermission`），profile 可配 `cursor-agent`、`deepseek-harness`；不要写每 Agent 专用插件 |
-| 只有官方 headless CLI | 复用现有 CLI 桥，只加 command/args | 一条 backend 配置；复用官方登录态，不复制 cookie / token |
-| 只有 GUI | 用 CDP 适配（本机 `dsh-wb` / `dsh-doubao` / `dsh-marvis` 为模板）：端口、状态、读、发、启动/恢复、健康检查 | GUI 适配是最后手段；选择器版本化，客户端更新后要回归；独立小包，不污染核心 |
-| 把 DSH 自身当成员 | DSH 自带 ACP 服务（`dsh --profile acp`）；也可暴露 MCP 工具 | 只暴露标准入口，不绑定私有协议 |
+| DSH 原生 worker | 项目 `SLOTS.md` 增加角色节；由 leader 工具派工 | 只改 `SLOTS.md`；项目需已注册、当前为 leader 会话 |
+| 支持 MCP 的外部 Agent/工具 | 配置型 MCP client bundle（`serverName` + `transport` + 启动参数或 URL） | 凭证放运行时文件/credential，不写进聊天或明文配置 |
+| 支持 ACP 的编码 Agent | 通用 ACP 插件（`ask_acp` + 面板） | 在 profile 配置 profiles（含 permission）；不要每 Agent 写专用插件 |
+| 只有官方 headless CLI | 复用现有 CLI 桥，只加 command/args | 一条 backend 配置；复用官方登录态，不复制 cookie/token |
+| 只有 GUI | CDP 适配（独立小包） | 端口、状态、读、发、启动/恢复、健康检查；选择器版本化，客户端更新后回归 |
+| 把 DSH 自身当成员 | DSH 自带 ACP 服务或 MCP | 只暴露标准入口 |
 
-第三方插件都是社区工具：安装前核对 DSH 版本与 profile 兼容性，先备份 profile；能用 MCP/ACP 就不要自制 CDP 桥。
+第三方插件是社区工具：安装前核对 DSH 版本与 profile 兼容性，先备份 profile；能用 MCP/ACP 就不自制 CDP 桥。
 
-### 6.2 新成员入职清单
-
-1. **能力档案**：名称、接口类型、启动命令 / 端口、登录与额度归属、能否读文件 / 执行命令 / 启停进程、限制、典型内存/CPU、适合与不适合的任务。写进本技能成员表（本文件）和项目 `LEADER.md`（项目特有）。
-2. **选接入路径**：先做最小连接测试（不消耗模型额度，如 ACP `initialize`、MCP `getAppState`、CLI `--version`），再做一次最小任务试跑。
-3. **通信规则写入角色 / 派单**：成员有疑问先找直接上级（leader），不得直接问 Boss；外部 GUI 的待响应请求由 leader 代答或在超出授权时升级；DSH worker 的疑问由 leader 通过 `message_worker` 回答。
-4. **状态 / 额度 / 超时 / 转移登记**：加入状态检查与失败切换路径，记录错误原文；额度不足立即标死并改派。
-5. **负载登记**：查内存 / CPU / 已有进程 / 端口，先复用已在运行的实例；重应用一次一个，不要无谓重启。
-6. **验收与固化**：用一轮真实派单验收；更新本文件与项目 `LEADER.md` / `SLOTS.md`；把稳定操作固化成 skill 或脚本。
+**新成员入职：** 记录能力档案（接口、启动、登录/额度、能否读写文件/执行命令/启停进程、限制、适合与不适合）→ 最小连接测试 → 最小任务试跑 → 写入项目 `LEADER.md` / `SLOTS.md` → **登记成本属性**：在 `cost-policy.json` 的 `members`/`resources` 中写入 `id`/`name`/`aliases`/`tier`/`billing`/`requiresBudgetConfirmationEachCall`，需要预算确认时同时写入 `budgetGateRef`（或照抄 `defaults.paidMemberWithoutUsage` 的 `billing`/`requiresBudgetConfirmationEachCall`/`budgetGateRef` 三个字段，不是自动继承；未登记按默认免费；Boss 仅指定为付费但未说明使用方式时，按该默认记为按次付费且每次确认预算）→ 登记状态检查与失败转移路径 → 用一轮真实派单验收后固化。

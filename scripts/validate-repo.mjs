@@ -31,9 +31,12 @@ const requiredFiles = [
   'skills/leader-orchestration/references/members.md',
   'skills/leader-orchestration/references/recovery.md',
   'skills/leader-orchestration/references/economy.md',
+  'skills/leader-orchestration/references/cost-policy.json',
   'skills/leader-orchestration/references/templates.md',
   'skills/leader-orchestration/references/worklist.md',
   'skills/leader-orchestration/scripts/check-worklist.ps1',
+  'skills/leader-orchestration/scripts/check-metrics.ps1',
+  'skills/leader-orchestration/scripts/summarize-metrics.ps1',
   'skills/leader-orchestration/scripts/budgets.json',
   'skills/leader-orchestration/scripts/new-version.ps1',
   'skills/leader-orchestration/scripts/start-member.ps1',
@@ -52,6 +55,7 @@ const requiredFiles = [
   'skills/leader-orchestration/snapshots/v3.11/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.12/SKILL.md',
   'skills/leader-orchestration/snapshots/v3.13/SKILL.md',
+  'skills/leader-orchestration/snapshots/v4.0/SKILL.md',
   'bridges/dsh-doubao/index.js',
   'bridges/dsh-doubao/package.json',
   'bridges/dsh-doubao/README.md',
@@ -132,6 +136,7 @@ if (fs.existsSync(snapshotRoot)) {
 const skipDirs = new Set(['.git', 'node_modules', '_control', '.leader', 'coverage', '.cache', '.dsh-bridge']);
 const mdFiles = [];
 const jsonFiles = [];
+const jsonlFiles = [];
 
 function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -142,6 +147,7 @@ function walk(dir) {
       const full = path.join(dir, entry.name);
       if (entry.name.toLowerCase().endsWith('.md')) mdFiles.push(full);
       if (entry.name.toLowerCase().endsWith('.json')) jsonFiles.push(full);
+      if (entry.name.toLowerCase().endsWith('.jsonl')) jsonlFiles.push(full);
     }
   }
 }
@@ -154,6 +160,59 @@ for (const file of jsonFiles) {
   } catch (error) {
     errors.push(`invalid JSON: ${path.relative(root, file)} (${error.message})`);
   }
+}
+
+const metricsEnums = {
+  mode: ['orchestrated', 'single-agent', 'mixed'],
+  independentVerify: ['pass', 'fail', 'pending', 'not_required'],
+  failureCause: ['none', 'rule', 'model', 'env', 'requirement'],
+};
+const metricsRequired = ['task', 'level', 'mode', 'reworkRounds', 'firstPassAccept', 'independentVerify', 'blocked', 'stallStop', 'durationMin', 'tokens', 'calls', 'failureCause', 'lesson'];
+
+function validateMetricsRow(row, where) {
+  const errs = [];
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return [`${where}: row must be a JSON object`];
+  for (const key of metricsRequired) {
+    if (!Object.hasOwn(row, key)) errs.push(`${where}: missing field '${key}'`);
+  }
+  if ('task' in row && (typeof row.task !== 'string' || row.task.trim() === '')) errs.push(`${where}: task must be a non-empty string`);
+  if ('level' in row && row.level !== 'L2') errs.push(`${where}: level must be 'L2'`);
+  for (const [key, allowed] of Object.entries(metricsEnums)) {
+    if (key in row && !allowed.includes(row[key])) errs.push(`${where}: ${key} must be one of ${allowed.join('/')}`);
+  }
+  if ('reworkRounds' in row && (!Number.isInteger(row.reworkRounds) || row.reworkRounds < 0)) errs.push(`${where}: reworkRounds must be an integer >= 0`);
+  for (const key of ['firstPassAccept', 'blocked', 'stallStop']) {
+    if (key in row && typeof row[key] !== 'boolean') errs.push(`${where}: ${key} must be boolean`);
+  }
+  if ('lesson' in row && typeof row.lesson !== 'string') errs.push(`${where}: lesson must be string`);
+  if ('durationMin' in row && row.durationMin !== null && (typeof row.durationMin !== 'number' || !Number.isFinite(row.durationMin) || row.durationMin < 0)) errs.push(`${where}: durationMin must be number >= 0 or null`);
+  for (const key of ['tokens', 'calls']) {
+    if (key in row && row[key] !== null && (!Number.isInteger(row[key]) || row[key] < 0)) errs.push(`${where}: ${key} must be integer >= 0 or null`);
+  }
+  if (row.firstPassAccept === true && Number.isInteger(row.reworkRounds) && row.reworkRounds !== 0) errs.push(`${where}: firstPassAccept=true requires reworkRounds=0`);
+  if (row.firstPassAccept === true && ['fail', 'pending'].includes(row.independentVerify)) errs.push(`${where}: firstPassAccept=true conflicts with independentVerify=${row.independentVerify}`);
+  return errs;
+}
+
+for (const file of jsonlFiles) {
+  const rel = path.relative(root, file);
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  let rows = 0;
+  lines.forEach((line, idx) => {
+    if (line.trim() === '') return;
+    let parsed;
+    try {
+      parsed = JSON.parse(line);
+    } catch (error) {
+      errors.push(`invalid JSONL: ${rel}:${idx + 1} (${error.message})`);
+      return;
+    }
+    rows += 1;
+    if (path.basename(file) === 'metrics.jsonl') {
+      for (const message of validateMetricsRow(parsed, `${rel}:${idx + 1}`)) errors.push(message);
+    }
+  });
+  if (path.basename(file) === 'metrics.jsonl' && rows === 0) errors.push(`empty metrics file: ${rel}`);
 }
 
 const linkRe = /\[[^\]]*\]\(([^)]+)\)/g;
@@ -201,4 +260,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`PASS: ${requiredFiles.length} required files, ${mdFiles.length} markdown files, ${jsonFiles.length} JSON files checked`);
+console.log(`PASS: ${requiredFiles.length} required files, ${mdFiles.length} markdown files, ${jsonFiles.length} JSON files, ${jsonlFiles.length} JSONL files checked`);

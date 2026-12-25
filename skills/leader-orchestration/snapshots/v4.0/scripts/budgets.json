@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "skill": {
+    "main": {
+      "maxLines": 180,
+      "maxBytes": 18000
+    }
+  },
+  "project": {
+    "boundaryCard": {
+      "maxLines": 30,
+      "maxBytes": 2048
+    },
+    "functionIndex": {
+      "maxLines": 60,
+      "maxBytes": 4096
+    },
+    "taskPage": {
+      "maxLines": 40,
+      "maxBytes": 3072
+    },
+    "memory": {
+      "maxLines": 50,
+      "maxBytes": 4096
+    },
+    "archiveIndex": {
+      "maxLines": 100,
+      "maxBytes": 8192
+    },
+    "runLedger": {
+      "maxLines": 80,
+      "maxBytes": 6144
+    },
+    "worklistReadme": {
+      "maxLines": 30,
+      "maxBytes": 2048
+    }
+  }
+}

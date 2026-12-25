@@ -39,9 +39,15 @@ function Get-SortedSnapshots {
                 @{ Expression = { [int](($_.Name -replace '^v(\d+)\.(\d+)$', '$2')) } })
 }
 
-$snapDirs = Get-SortedSnapshots
+$newSnap = Join-Path $snapRoot $Version
+if ((Test-Path -LiteralPath $newSnap) -and -not $Force) {
+  Write-Host ("ERROR: snapshot already exists: {0} (use -Force to replace)" -f $Version)
+  exit 1
+}
+
+$snapDirs = @(Get-SortedSnapshots | Where-Object { $_.Name -ne $Version })
 if ($snapDirs.Count -eq 0) {
-  Write-Host "ERROR: no parent snapshot found under snapshots/"
+  Write-Host ("ERROR: no parent snapshot found under snapshots/ (excluding {0})" -f $Version)
   exit 1
 }
 $parent = $snapDirs | Select-Object -Last 1
@@ -50,12 +56,7 @@ if ([version]($Version.Substring(1)) -le [version]($parent.Name.Substring(1))) {
   exit 1
 }
 
-$newSnap = Join-Path $snapRoot $Version
 if (Test-Path -LiteralPath $newSnap) {
-  if (-not $Force) {
-    Write-Host ("ERROR: snapshot already exists: {0} (use -Force to replace)" -f $Version)
-    exit 1
-  }
   Remove-Item -LiteralPath $newSnap -Recurse -Force
 }
 

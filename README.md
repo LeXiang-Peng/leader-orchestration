@@ -9,26 +9,44 @@
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)](#边界)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-339933)](#最短上手)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Skill v3.13](https://img.shields.io/badge/skill-v3.13-8b5cf6)](skills/leader-orchestration/SKILL.md)
+[![Skill v4.0](https://img.shields.io/badge/skill-v4.0-8b5cf6)](skills/leader-orchestration/SKILL.md)
 
 </div>
 
-多个 Agent 会写代码，但不会自动协作。多开几个窗口，最后还是要人来回搬上下文、催进度、核对谁真的改了文件。`leader-orchestration` 把协作规则和通信工具放在一起：**先对齐，再派工；用边界卡、任务页和项目记忆传递最小上下文；成员各自执行，leader 只做控制、纠偏和验收。**
+多个 Agent 会写代码，但不会自动协作。多开几个窗口，最后还是要人来回搬上下文、催进度、核对谁真的改了文件。`leader-orchestration` 把协作规则和通信工具放在一起：**先探测能力、按任务分级；L0 小任务 leader 可直接执行，复杂任务才启用边界卡、任务页和项目记忆；其余工作交给成员，leader 负责控制、纠偏和验收。**
+
+## 让 Agent 快速安装
+
+把下面这段话发给能操作本机的 Agent：
+
+> 把 `https://github.com/LeXiang-Peng/leader-orchestration` 里的 `skills/leader-orchestration/` 安装到当前 DSH 用户级技能目录（通常是 `%USERPROFILE%\.agents\skills\leader-orchestration`），然后运行 `scripts/validate-skill.ps1`，确认 PASS 后告诉我实际版本和路径。
+
+或直接执行（Windows PowerShell）：
+
+```powershell
+$src = Join-Path $env:TEMP ('leader-orchestration-' + [guid]::NewGuid().ToString('N'))
+git clone --depth 1 https://github.com/LeXiang-Peng/leader-orchestration.git $src
+Copy-Item "$src\skills\leader-orchestration" "$env:USERPROFILE\.agents\skills\leader-orchestration" -Recurse -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.agents\skills\leader-orchestration\scripts\validate-skill.ps1"
+```
+
+其他 Agent 只需把仓库中的 `skills/leader-orchestration/` 目录复制到 `~/.agents/skills/leader-orchestration`，不需要 npm 安装。
 
 ## 核心特性
 
-- **先对齐，再开工** — leader 复述目标、交付物、范围、验收、预算，拿到确认后才拆解和派工。
-- **最小充分派工** — 一个结果、一个 owner、一个写域、一个停点；能一个 owner 做完的绝不拆成多 Agent。
-- **边界卡 + 分页工作清单 + 项目记忆** — `BOUNDARIES.md` 放硬约束，职能索引只指路，任务页 ≤40 行；收尾写 episode 的 `importance`，≥4 晋升 `MEMORY.md`，低分项季度折叠；原始证据不删。
-- **成本分层** — 付费成员仅 Cursor、即梦；其他成员默认免费；DeepSeek API（leader 与 DSH worker）是宝贵但可用的计量资源；leader 的注意力同样稀缺。先保准确，再平衡速度与经济性。
-- **豆包摘要关** — 改变成员行动的命令先由豆包压缩、leader 对照原文核验；摘要失真可降级直发。
-- **有证据的验收** — 打开实际产物，按风险做独立复核；未验证项单列，不用“预计可用”冒充通过。
+- **先探测，再决定模式** — 加载后先确认是否有 leader 专用工具、项目是否已注册；不满足就切到单 Agent 模式，不套编排流程、不“演 leader”。
+- **六条硬原则，其余是默认做法** — 控制面优先（L0 小任务 leader 可直接执行）、证据裁决、授权不扩大、先设停点、先简后繁、用证据改技能；其他规则可按现场裁量。
+- **按任务分级，簿记按需启用** — L0 直接执行零簿记；L1 单 owner 只留可选台账；L2（多成员/高风险/需交接/长周期）才用任务页，边界卡、索引、台账与记忆按触发条件启用。不为流程而流程。
+- **对齐按风险缩放** — 简单明确的任务复述后直接开工；高风险、有歧义、改范围/权限/预算或不可逆时才停下来问。
+- **证据验收 + 结果度量** — 打开实际产物，按风险做独立复核；每个 L2 任务记一行 `runs/metrics.jsonl`（返工轮数、一次通过、独立验证、阻塞/停转、失败归因），由 `check-metrics.ps1` / `summarize-metrics.ps1` 校验与汇总，用数据决定规则去留，而不是只看格式校验。
+- **环境适配可选可替换** — 摘要/代拟助手、付费生成工具、成员名单与启动脚本都是可插拔示例，不是核心流程的硬依赖。
+- **成本口径结构化** — [`references/cost-policy.json`](skills/leader-orchestration/references/cost-policy.json) 记录 Boss 指定的付费成员、计量资源与默认免费口径（查表顺序 `members` → `resources` → `defaults.unlistedMembers`）；leader 每次派工读取，无需重复指定，Boss 变更时改文件即可。
 - **多 Agent 通信桥** — ACP、MCP、CDP 三条主路径，另有 CLI headless 传输；覆盖 Cursor、OpenCode、Qoder CN、豆包、Marvis、WorkBuddy、DSH 自身，以及即梦网页 Agent 的实验脚本。
 - **可自适配** — 提供从能力探测到测试发布的 [`bridge-authoring`](docs/bridge-authoring.md) 流程。
 
 ## 最短上手
 
-1. **加载技能**：把 [`skills/leader-orchestration/`](skills/leader-orchestration/SKILL.md) 复制到 DSH 的用户级 skills 目录（Windows 通常是 `%USERPROFILE%\.agents\skills\leader-orchestration`），然后新开一个会话或刷新页面。
+1. **加载技能**：按上文「让 Agent 快速安装」放入用户级 skills 目录，然后新开一个会话或刷新页面。
 2. **接通一个 Agent**：从 [`docs/compatibility.md`](docs/compatibility.md) 选一条最短通道。Qoder CN / OpenCode 走 [`dsh-bridge-mcp`](bridges/dsh-bridge-mcp/README.md)；Cursor 走 ACP 或 `cursor_code`；豆包 / Marvis / WorkBuddy 从 `bridges/` 安装对应本地插件。
 3. **跑第一轮**：在 DSH 里说：
 
@@ -37,10 +55,10 @@
    目标：<可观察结果>
    验收：<可检查条件>
    预算：<时间与返工上限>
-   先复述理解并让我确认，再拆解派工。
+   复杂或有歧义先复述并让我确认；简单明确就直接做。
    ```
 
-   第一次回复会先问你对齐；确认后，leader 会按技能建立 `worklists/BOUNDARIES.md`、职能索引和任务页；收尾时按记忆分层把高重要性决策晋升到 `MEMORY.md`。可以从 [`examples/worklists/`](examples/README.md) 复制一份最小示例。
+技能会先做能力探测：没有 leader 专用工具或项目未注册时，直接按单 Agent 模式执行，不套流程。进入编排后按任务分级：L0/L1 不建 `worklists/`；只有 L2（多成员/高风险/需交接/长周期）才建任务页，边界卡、索引、台账、归档与记忆按触发条件启用；收尾时按规则收尾任务页，仅 L2 且启用归档/记忆才按重要性写 episode、决定是否晋升 `MEMORY.md`，未启用则跳过。可以从 [`examples/worklists/`](examples/README.md) 复制一份最小示例。
 
 > 桌面桥需要本机安装并登录对应 Agent；本仓库不提供账号、额度或绕过服务条款的能力。ACP 与 MCP 桥的配置都在各 Agent 文档里，先确认工具出现，再派第一张卡。
 
@@ -67,21 +85,28 @@ All 9 tests passed
 
 ```text
 $ node scripts/validate-repo.mjs
-PASS: 71 required files, 151 markdown files, 36 JSON files checked
+PASS: 75 required files, 162 markdown files, 40 JSON files, 1 JSONL files checked
 
 $ node scripts/check-public-safe.mjs
-PASS: privacy scan clean (293 public text files checked)
+PASS: privacy scan clean (317 public text files checked)
 
 $ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\validate-skill.ps1
 PASS: frontmatter, links, section refs, snapshot consistency
 
 $ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-worklist.ps1 -Root examples
 PASS: 0 warning(s)
+
+$ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-metrics.ps1 -Path examples\runs\metrics.jsonl
+PASS: 1 metrics row(s) valid
+
+$ powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\summarize-metrics.ps1 -Path examples\runs\metrics.jsonl
+Metrics summary: examples\runs\metrics.jsonl
+  tasks                : 1
+  firstPassRate        : 0.0% (0/1)
+  avgReworkRounds      : 1.00
 ```
 
 项目发布前已做敏感信息处理。
-
-作者环境还通过豆包桥完成过摘要关实际收发（2026-12-22，收到 4 张派工摘要卡及纠偏/复核摘要）；其余真实客户端未在本仓库复测，见“边界”。
 
 leader 交付时的口吻不是“我派了”，而是（示意）：
 
@@ -119,11 +144,13 @@ T-001 验收：通过
 | **Marvis** | 桌面 CDP | `marvis_status` / `marvis_send` / `marvis_read` | 实验性；需 9333 端口且工作目录为安装目录；作者环境历史验证，未在本仓库复测 |
 | **即梦 Agent（网页）** | 专用 Edge + CDP 脚本 | `bridges/jimeng-web`（非 DSH 插件） | 实验性；需登录即梦并消耗积分；选择器随页面变；见 [即梦接入](docs/agents/jimeng.md) |
 | **WorkBuddy** | 桌面 CDP 或 headless CLI | `wb_gui_*` / `wb_run_agent` 等 | GUI 作者环境已验证；headless 作者环境 2026-12-19 因未登录返回 `Authentication required`，本仓库未复测 |
-| **DSH 自身** | ACP `dsh --profile acp` / MCP 信箱 | `ask_acp` / `ask_dsh` / `mcp__dshbridge__*` | `ask_dsh` 驱动独立 ACP worker，与桌面会话分开计会话 |
+| **DSH 自身** | ACP `dsh --profile acp` / MCP 信箱 | `ask_acp` / `mcp__dshbridge__ask_dsh` / `mcp__dshbridge__*` | `mcp__dshbridge__ask_dsh` 驱动独立 ACP worker，与桌面会话分开计会话 |
 
 完整矩阵、配置与验证状态见 [`docs/compatibility.md`](docs/compatibility.md)。
 
-## 任务页与项目记忆
+## 任务页与项目记忆（仅 L2 按需启用）
+
+L0 直接执行、L1 单 owner 不建边界卡与任务页；只有多成员并行、高风险/不可逆、跨会话交接或长周期任务才使用下面的结构。任务页模板：
 
 ```markdown
 ## 契约
@@ -146,6 +173,8 @@ T-001 验收：通过
 | 情景记忆 | `archive/<YYYY-QN>.md` 的 episode 行（importance / tags / 证据 / 晋升） | 默认不读；按任务 ID / 关键词 / 标签检索 |
 | 语义记忆 | `worklists/MEMORY.md`（M-xxx，active / superseded，≤50 行） | leader 读 active；成员只读任务页点名的条目 |
 | 原始证据 | `evidence/`、`runs/` | 只给指针，不整份读；永不删除 |
+
+每个 L2 任务收尾在 `runs/metrics.jsonl` 记一行结果指标（返工轮数、是否一次通过、独立验证、阻塞/停转、失败归因、成本），由 `scripts/check-metrics.ps1` 校验字段与一致性、`scripts/summarize-metrics.ps1` 汇总；每 10 个任务或每月对比改版前后或用/不用某条规则的样本，连续两个周期无收益或增加摩擦的规则删除或降级为建议。
 
 ## DSH 版本要求
 
@@ -189,6 +218,8 @@ npm test
 cd ..\..
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\validate-skill.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-worklist.ps1 -Root examples
+powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\check-metrics.ps1 -Path examples\runs\metrics.jsonl
+powershell -NoProfile -ExecutionPolicy Bypass -File skills\leader-orchestration\scripts\summarize-metrics.ps1 -Path examples\runs\metrics.jsonl
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-skill-tools.ps1
 ```
 

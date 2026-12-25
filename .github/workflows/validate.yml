@@ -36,6 +36,12 @@ jobs:
       - name: Validate example worklist
         shell: pwsh
         run: ./skills/leader-orchestration/scripts/check-worklist.ps1 -Root examples
+      - name: Validate example metrics
+        shell: pwsh
+        run: ./skills/leader-orchestration/scripts/check-metrics.ps1 -Path examples/runs/metrics.jsonl
+      - name: Summarize example metrics
+        shell: pwsh
+        run: ./skills/leader-orchestration/scripts/summarize-metrics.ps1 -Path examples/runs/metrics.jsonl
       - name: Test skill tooling
         shell: pwsh
         run: ./scripts/test-skill-tools.ps1

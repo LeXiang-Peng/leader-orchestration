@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-25",
+  "owner": "Boss",
+  "source": "Boss 指定：Cursor 与即梦为付费成员；其他成员默认免费；DeepSeek API（leader 与 DSH worker）为计量资源。Boss 变更前长期有效；成本属性无需每次指定，即梦每次付费调用前仍按 economy.md 第 6.2 节确认次数与预算。",
+  "lookupOrder": ["members", "resources", "defaults.unlistedMembers"],
+  "defaults": {
+    "unlistedMembers": "free",
+    "deepseekApi": "metered",
+    "paidMemberWithoutUsage": {
+      "billing": "per_use_credits",
+      "requiresBudgetConfirmationEachCall": true,
+      "budgetGateRef": "economy.md 第 6.2 节 付费工具通用门禁",
+      "note": "Boss 仅指定为付费成员、未说明使用/计费方式时的保守默认：按次付费，每次调用前向 Boss 确认次数与预算；不得猜成账号额度、订阅或免费"
+    }
+  },
+  "tiers": {
+    "paid": {
+      "label": "付费成员",
+      "requiresTierDeclarationEachCall": false
+    },
+    "metered": {
+      "label": "计量 API",
+      "requiresTierDeclarationEachCall": false
+    },
+    "free": {
+      "label": "默认免费",
+      "requiresTierDeclarationEachCall": false
+    }
+  },
+  "members": [
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "aliases": ["cursor-agent", "cursor_code", "cursor_subagent"],
+      "tier": "paid",
+      "billing": "account_quota",
+      "requiresBudgetConfirmationEachCall": false,
+      "notes": "账号额度，按模型/effort/上下文消耗；按 economy.md 第 6.1 节设档；成本属性无需每次指定"
+    },
+    {
+      "id": "jimeng",
+      "name": "即梦",
+      "aliases": ["即梦 Agent", "即梦网页 Agent", "jimeng"],
+      "tier": "paid",
+      "billing": "per_use_credits",
+      "requiresBudgetConfirmationEachCall": true,
+      "budgetGateRef": "economy.md 第 6.2 节 付费工具通用门禁",
+      "notes": "按页面实际扣费/扣积分；成本属性无需每次指定，但每次付费调用前仍须按第 6.2 节向 Boss 确认次数与预算"
+    }
+  ],
+  "resources": [
+    {
+      "id": "deepseek-api",
+      "name": "DeepSeek API（leader 与 DSH worker）",
+      "aliases": ["deepseek", "dsh-worker", "deepseek-harness", "ask_dsh", "spawn_worker"],
+      "tier": "metered",
+      "billing": "token_metered",
+      "requiresBudgetConfirmationEachCall": false,
+      "notes": "leader 与 DSH worker 共用计量资源；查表优先于 defaults.unlistedMembers"
+    }
+  ]
+}

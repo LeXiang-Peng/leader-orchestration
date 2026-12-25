@@ -1,8 +1,30 @@
 # leader-orchestration 变更记录
 
-版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0`、`v3.1`、`v3.2`、`v3.3`、`v3.4`、`v3.5`、`v3.6`、`v3.7`、`v3.8`、`v3.9`、`v3.10`、`v3.11`、`v3.12` 与当前 `v3.13` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
+版本快照保存在 `snapshots/<version>/`，元数据在同目录的 `meta.json`。公开包保留 `v3.0` 至 `v3.13` 与当前 `v4.0` 的完整快照（`SKILL.md`、`references/`、`scripts/`）；回滚时把目标版本快照里的文件复制回技能根目录。
 
-## v3.13（当前）
+## v4.0（当前）
+
+父版本 v3.13｜模式 feedback
+
+### 关键变更
+
+- **能力探测与单 Agent 模式**：加载后先确认是否有 leader 专用工具、项目是否已注册；任一不满足就切到单 Agent 模式（直接用本会话工具或通用通道），不套编排流程、不“演 leader”。补回“本技能不授予身份或工具权限”。
+- **硬约束 17 → 6 条**：控制面优先（L0 小任务 leader 可直接执行）、证据裁决、授权不扩大、先设停点、先简后繁、用证据改技能；其余降为默认做法。主文件 181 行 / 26,687 字节 → 174 行 / 17,933 字节；预算改为 ≤180 行 / 18,000 字节。
+- **任务分级（L0/L1/L2）与唯一簿记矩阵**：L0 无簿记；L1 不建 `worklists/`、仅可选 `runs/<id>.md`、不记 metrics/不写 episode；L2 必须任务页，边界卡在多成员或高风险时必须（单 owner 低风险可免），职能索引在同一职能 2+ 活跃任务或需路由时建，运行台账、归档 episode、MEMORY 为可选，收尾记一行 `runs/metrics.jsonl`。当前规则文件统一采用“启用时/仅 L2”限定（历史版本与历史快照保留原口径）。worklist.md 222→114 行，templates.md 284→203 行，economy.md 224→113 行，members.md 116→89 行，recovery.md 82→70 行。
+- **对齐按风险缩放**：取消“每次派发先问两个选项”的强制仪式；简单明确直接做，高风险、有歧义、变更或不可逆才停下来问；补回 L2 显式假设记录、事实优先级一行、R1 同侪复核 vs R2 独立 verifier 的区分、通用付费门禁“生成参考图/付费调用前先向 Boss 确认次数与预算”。
+- **移除强制豆包摘要关**：改为可选适配器；leader 直接写清楚命令，摘要助手不可用或失真时直发原文，不阻塞派工与停止。
+- **环境解耦与工具名修复**：economy / members 去掉供应商档位与即梦门禁细则，改为通用付费门禁；成员表与启动脚本标注为示例适配，公开版不写死本机路径；成本属性迁入结构化 `cost-policy.json`。members.md 恢复 `mcp__dshbridge__*` 完整工具名（裸 `send_message` / `list_agents` 是子代理树工具，不是信箱工具）。
+- **成本口径结构化（Boss 指定）**：新增 `references/cost-policy.json`（schema 1）：`lookupOrder` 为 `members` → `resources` → `defaults.unlistedMembers`；`members` 中 `cursor`、`jimeng` 的 `tier=paid`（Cursor 为账号额度、`requiresBudgetConfirmationEachCall=false`；即梦为按次扣费/扣积分、`requiresBudgetConfirmationEachCall=true`、`budgetGateRef` 指向 economy.md 第 6.2 节）；`resources` 中 `deepseek-api` 的 `tier=metered`；`defaults.unlistedMembers=free`、`defaults.deepseekApi=metered`、`defaults.paidMemberWithoutUsage` 为“Boss 仅指定为付费但未说明使用方式”的保守默认（`billing=per_use_credits`、`requiresBudgetConfirmationEachCall=true`、`budgetGateRef` 指向第 6.2 节）；`tiers.*.requiresTierDeclarationEachCall=false`；`owner=Boss`、`source` 说明成本属性无需每次指定、即梦每次付费调用前仍按第 6.2 节确认次数与预算。`SKILL.md` §5/§10/§11、`economy.md`、`members.md` 均指向该文件为唯一权威注册表；`validate-skill.ps1` 做闭包校验：根节点必须为 JSON 对象（拒绝 null/空/空白/数组/标量）、owner/source/lookupOrder、defaults 精确小写、paidMemberWithoutUsage、tiers 三档及布尔标记（大小写敏感，拒绝未知档位）、members/resources 非空、id 规范小写且跨区唯一、tier 属于 tiers、billing 枚举（大小写敏感）、aliases 字符串数组且与 ID 跨条目唯一（大小写不敏感）、requiresBudgetConfirmationEachCall 布尔与 budgetGateRef（成员与资源均校验）、顶层键/defaults 键/条目键/嵌套键均区分大小写（未知或大小写不正确的键报错）、cursor/jimeng/deepseek-api 的 tier 与 billing 及预算标记；`validate-repo.mjs` 必填清单加入该文件。Boss 新增付费成员时告知 leader 一次，由 leader 直接写入该文件后长期沿用（不再允许只写项目 `LEADER.md`/边界卡）；未说明使用方式时按保守默认，不猜成账号额度/订阅/免费。
+- **结果度量闭环**：`runs/metrics.jsonl` 定义完整 schema（含 `blocked` / `stallStop` 与一致性约束）；新增 `scripts/check-metrics.ps1`（JSONL/字段/一致性校验）与 `scripts/summarize-metrics.ps1`（一次通过率、平均返工、阻塞/stall 率、失败归因、成本）；`validate-repo.mjs` 解析全部 JSONL 并校验 metrics 字段；`check-worklist.ps1` 调用 check-metrics；examples 改为已收尾的自洽示例（归档快照 + `runs/T-001-DOCS.md` + 首轮 1 项返修后通过的 metrics）。maintenance.md 增加“只加不减不许发”与“连续两个周期无收益即删除或降级”。
+- **校验器按需化**：`check-worklist.ps1` 无 `worklists/` 直接 PASS（L0/L1）；单活跃任务页无索引仅警告；缺边界卡仅警告；`已做改动` 恢复为活跃任务页必填，`维护` 为软提醒；新增归档快照、`runs/*.md`、`worklists/README.md` 预算校验；`budgets.json` 增 `runLedger`（80 行/6KB）与 `worklistReadme`（30 行/2KB）；索引链接改为按索引目录解析 Markdown 链接目标后与任务页完整路径比较。`check-metrics.ps1` 严格类型校验（先判 `-is [string]`）；`summarize-metrics.ps1` 入口先调用 check-metrics。`new-version.ps1` 修复 `-Force` 可达性（排除目标自身选父版本）。CI 增加 metrics 校验/汇总步骤，`test-skill-tools.ps1` 增加 metrics 类型/汇总/按需校验/索引/Force 负向用例，以及 cost-policy null 根、id/别名冲突与未知档位被拒回归用例。
+- **本机用户级副本**：`scripts/start-member.ps1` 升级为支持 `-QoderExe` / `-OpenCodeExe` / `-OpenCodeCliDir` / `-MailboxPath` 与环境变量覆盖，并保留本地默认路径；`references/members.md` 同步说明本地默认与覆盖方式；保留 Toonflow/即梦本地路径差异；未提交、未推送。
+- **实证状态**：v4.0 的分级、风险缩放、可选摘要、结果度量规则目前是**待验证假设**，尚无真实模型对照试跑。计划验证场景（5 个）：无 leader 工具、L1 单 owner、L2 多成员、摘要助手不可用、指标记录；上线后按 metrics 汇总决定规则去留。
+
+### 验证
+
+- 公开源与用户级副本的 `scripts/validate-skill.ps1` 均通过；公开源 `check-worklist.ps1 -Root examples`、`check-metrics.ps1`、`summarize-metrics.ps1`、`scripts/test-skill-tools.ps1`、`node scripts/validate-repo.mjs`、`node scripts/check-public-safe.mjs` 均通过；v4.0 快照与根目录一致。独立审查子代理复审记录见交付说明。
+
+## v3.13
 
 父版本 v3.12｜模式 feedback
 

@@ -126,6 +126,169 @@ try {
   Assert-True ($readme5 -match 'Skill v9\.9') 'new-version.ps1 updates README badge'
   $validatorText = [IO.File]::ReadAllText((Join-Path $case5 'scripts\validate-repo.mjs'), [Text.Encoding]::UTF8)
   Assert-True ($validatorText -match 'snapshots/v9\.9/SKILL\.md') 'new-version.ps1 updates validate-repo requiredFiles'
+
+  # 5b. Existing snapshot without -Force must be refused.
+  $r5b = Invoke-ChildPowerShell (Join-Path $s5 'scripts\new-version.ps1') @('-Version', 'v9.9', '-Mode', 'feedback', '-Source', 'test', '-Trigger', 'test', '-Change', 'again')
+  Assert-True ($r5b.Code -ne 0 -and $r5b.Output -match 'already exists') 'new-version.ps1 refuses existing snapshot without -Force'
+
+  # 5c. -Force refreshes the current highest snapshot and keeps the previous snapshot as parent.
+  [IO.File]::AppendAllText((Join-Path $s5 'SKILL.md'), "`n<!-- force-refresh -->`n", (New-Object System.Text.UTF8Encoding($false)))
+  $r5c = Invoke-ChildPowerShell (Join-Path $s5 'scripts\new-version.ps1') @('-Version', 'v9.9', '-Mode', 'feedback', '-Source', 'force-test', '-Trigger', 'force-test', '-Change', 'force change', '-Force')
+  Assert-True ($r5c.Code -eq 0) 'new-version.ps1 -Force refreshes existing latest snapshot'
+  if (Test-Path -LiteralPath $metaPath) {
+    $meta2 = [IO.File]::ReadAllText($metaPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    Assert-True ($meta2.parent_version -eq $latestVersion -and $meta2.source -eq 'force-test') 'new-version.ps1 -Force keeps previous snapshot as parent'
+  }
+  $copied = [IO.File]::ReadAllText((Join-Path $s5 'snapshots\v9.9\SKILL.md'), [Text.Encoding]::UTF8)
+  Assert-True ($copied -match 'force-refresh') 'new-version.ps1 -Force copies current root into snapshot'
+
+  # 6. check-metrics rejects contradictory firstPassAccept / reworkRounds.
+  $case6 = Join-Path $tmp 'metrics-bad'
+  New-Item -ItemType Directory -Force -Path $case6 | Out-Null
+  $badMetrics = '{"task":"T-X","level":"L2","mode":"orchestrated","reworkRounds":1,"firstPassAccept":true,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'
+  $badPath = Join-Path $case6 'metrics.jsonl'
+  Write-Utf8NoBom $badPath $badMetrics
+  $r6 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-metrics.ps1') @('-Path', $badPath)
+  Assert-True ($r6.Code -ne 0 -and $r6.Output -match 'firstPassAccept=true requires reworkRounds=0') 'check-metrics rejects contradictory firstPass/rework'
+
+  # 7. check-metrics rejects invalid JSONL.
+  $case7 = Join-Path $tmp 'metrics-invalid'
+  New-Item -ItemType Directory -Force -Path $case7 | Out-Null
+  $invalidPath = Join-Path $case7 'metrics.jsonl'
+  Write-Utf8NoBom $invalidPath '{ this is not valid json'
+  $r7 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-metrics.ps1') @('-Path', $invalidPath)
+  Assert-True ($r7.Code -ne 0 -and $r7.Output -match 'invalid JSON') 'check-metrics rejects invalid JSONL'
+
+  # 7b. check-metrics rejects wrong JSON types (numbers/arrays instead of strings).
+  $typeCases = @(
+    @{ Name = 'task-number'; Json = '{"task":123,"level":"L2","mode":"orchestrated","reworkRounds":0,"firstPassAccept":true,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'; Pattern = 'task must be a non-empty string' },
+    @{ Name = 'task-array'; Json = '{"task":["T-X"],"level":"L2","mode":"orchestrated","reworkRounds":0,"firstPassAccept":true,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'; Pattern = 'task must be a non-empty string' },
+    @{ Name = 'mode-array'; Json = '{"task":"T-X","level":"L2","mode":["orchestrated"],"reworkRounds":0,"firstPassAccept":true,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'; Pattern = 'mode must be one of' },
+    @{ Name = 'level-array'; Json = '{"task":"T-X","level":["L2"],"mode":"orchestrated","reworkRounds":0,"firstPassAccept":true,"independentVerify":"pass","blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'; Pattern = "level must be 'L2'" },
+    @{ Name = 'verify-array'; Json = '{"task":"T-X","level":"L2","mode":"orchestrated","reworkRounds":0,"firstPassAccept":true,"independentVerify":["pass"],"blocked":false,"stallStop":false,"durationMin":1,"tokens":null,"calls":null,"failureCause":"none","lesson":"x"}'; Pattern = 'independentVerify must be one of' }
+  )
+  $typeDir = Join-Path $tmp 'metrics-types'
+  New-Item -ItemType Directory -Force -Path $typeDir | Out-Null
+  foreach ($tc in $typeCases) {
+    $p = Join-Path $typeDir ($tc.Name + '.jsonl')
+    Write-Utf8NoBom $p $tc.Json
+    $rt = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-metrics.ps1') @('-Path', $p)
+    Assert-True ($rt.Code -ne 0 -and $rt.Output -match [regex]::Escape($tc.Pattern)) ("check-metrics rejects wrong type: " + $tc.Name)
+  }
+
+  # 7c. summarize-metrics refuses bad schema and does not print a misleading summary.
+  $badSummary = Join-Path $tmp 'metrics-bad-summary'
+  New-Item -ItemType Directory -Force -Path $badSummary | Out-Null
+  $badSummaryPath = Join-Path $badSummary 'metrics.jsonl'
+  Write-Utf8NoBom $badSummaryPath '{"task":"T-X"}'
+  $r7c = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\summarize-metrics.ps1') @('-Path', $badSummaryPath)
+  Assert-True ($r7c.Code -ne 0 -and $r7c.Output -notmatch 'Metrics summary:' -and $r7c.Output -match 'missing field') 'summarize-metrics refuses invalid schema without printing summary'
+
+  # 8. Lazy model: no worklists/ at all is valid (L0/L1 need none).
+  $case8 = Join-Path $tmp 'lazy-empty'
+  New-Item -ItemType Directory -Force -Path $case8 | Out-Null
+  $r8 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-worklist.ps1') @('-Root', $case8)
+  Assert-True ($r8.Code -eq 0 -and $r8.Output -match 'PASS') 'check-worklist passes without worklists/ (L0/L1)'
+
+  # 9. Lazy model: a single active page without index/boundary card is a warning, not a failure.
+  $case9 = Join-Path $tmp 'lazy-single'
+  $singleDir = Join-Path $case9 'worklists\docs'
+  New-Item -ItemType Directory -Force -Path $singleDir | Out-Null
+  $singlePage = @'
+# T-001 single owner
+## 契约
+- 状态 / Owner：执行中｜dev
+- 验收：AC1 ok
+- 边界 / 写域：只写 src；B-2 禁止外发
+- 预算：30m
+- 已做改动：暂无
+- 下一步：补测试
+- 最后更新：2026-01-01
+## 当前状态
+- 已做改动：暂无
+'@
+  Write-Utf8NoBom (Join-Path $singleDir 'T-001.md') $singlePage
+  $r9 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-worklist.ps1') @('-Root', $case9)
+  Assert-True ($r9.Code -eq 0 -and $r9.Output -match 'PASS') 'check-worklist allows single active page without index/boundary'
+
+  # 10. Missing '已做改动' on an active page is a hard failure again.
+  $case10 = Join-Path $tmp 'missing-change-evidence'
+  $noChangeDir = Join-Path $case10 'worklists\docs'
+  New-Item -ItemType Directory -Force -Path $noChangeDir | Out-Null
+  $noChangePage = @'
+# T-001 single owner
+## 契约
+- 状态 / Owner：执行中｜dev
+- 验收：AC1 ok
+- 边界 / 写域：只写 src；B-2 禁止外发
+- 预算：30m
+- 下一步：补测试
+- 最后更新：2026-01-01
+## 当前状态
+- 现在做：等待
+'@
+  Write-Utf8NoBom (Join-Path $noChangeDir 'T-001.md') $noChangePage
+  $r10 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-worklist.ps1') @('-Root', $case10)
+  Assert-True ($r10.Code -ne 0 -and $r10.Output -match '已做改动') 'check-worklist requires 已做改动 on active pages'
+
+  # 11. Index link must resolve to the actual page path, not just match its filename.
+  $case11 = Join-Path $tmp 'index-wrong-dir'
+  $wl11 = Join-Path $case11 'worklists'
+  New-Item -ItemType Directory -Force -Path (Join-Path $wl11 'docs'), (Join-Path $wl11 'other') | Out-Null
+  $page11 = @'
+# T-001 single owner
+## 契约
+- 状态 / Owner：执行中｜dev
+- 验收：AC1 ok
+- 边界 / 写域：只写 src；B-2 禁止外发
+- 预算：30m
+- 已做改动：暂无
+- 下一步：补测试
+- 最后更新：2026-01-01
+## 当前状态
+- 已做改动：暂无
+'@
+  Write-Utf8NoBom (Join-Path $wl11 'docs\T-001.md') $page11
+  Write-Utf8NoBom (Join-Path $wl11 'other\T-001.md') $page11
+  $index11 = @'
+# docs 索引
+| 任务 | 状态 |
+|---|---|
+| [T-001](other/T-001.md) | 执行中 |
+'@
+  Write-Utf8NoBom (Join-Path $wl11 'docs.md') $index11
+  $r11 = Invoke-ChildPowerShell (Join-Path $skillSrc 'scripts\check-worklist.ps1') @('-Root', $case11)
+  Assert-True ($r11.Code -ne 0 -and $r11.Output -match '未以 Markdown 链接指向活跃任务页') 'check-worklist rejects index link resolving to a different directory'
+
+  # 12. cost-policy validator rejects a null root.
+  $case12 = Join-Path $tmp 'cost-null'
+  $s12 = Copy-SkillTo $case12
+  Write-Utf8NoBom (Join-Path $s12 'references\cost-policy.json') 'null'
+  Write-Utf8NoBom (Join-Path $s12 'snapshots\v4.0\references\cost-policy.json') 'null'
+  $r12 = Invoke-ChildPowerShell (Join-Path $s12 'scripts\validate-skill.ps1') @()
+  Assert-True ($r12.Code -ne 0 -and $r12.Output -match '根节点必须是 JSON 对象') 'validate-skill rejects null cost-policy root'
+
+  # 13. cost-policy validator rejects a later id that collides with an earlier alias.
+  $case13 = Join-Path $tmp 'cost-alias-id'
+  $s13 = Copy-SkillTo $case13
+  $p13 = Join-Path $s13 'references\cost-policy.json'
+  $json13 = [IO.File]::ReadAllText($p13, [Text.Encoding]::UTF8)
+  $json13 = $json13.Replace('"resources": [', '"resources": [{"id":"cursor-agent","name":"Dup","tier":"free","billing":"free","requiresBudgetConfirmationEachCall":false},')
+  Write-Utf8NoBom $p13 $json13
+  Write-Utf8NoBom (Join-Path $s13 'snapshots\v4.0\references\cost-policy.json') $json13
+  $r13 = Invoke-ChildPowerShell (Join-Path $s13 'scripts\validate-skill.ps1') @()
+  Assert-True ($r13.Code -ne 0 -and $r13.Output -match '别名/ID 冲突') 'validate-skill rejects later id colliding with earlier alias'
+
+  # 14. cost-policy validator rejects unknown tier names.
+  $case14 = Join-Path $tmp 'cost-unknown-tier'
+  $s14 = Copy-SkillTo $case14
+  $p14 = Join-Path $s14 'references\cost-policy.json'
+  $json14 = [IO.File]::ReadAllText($p14, [Text.Encoding]::UTF8)
+  $json14 = $json14.Replace('"tiers": {', '"tiers": {"gold": {"label": "Gold", "requiresTierDeclarationEachCall": false},')
+  Write-Utf8NoBom $p14 $json14
+  Write-Utf8NoBom (Join-Path $s14 'snapshots\v4.0\references\cost-policy.json') $json14
+  $r14 = Invoke-ChildPowerShell (Join-Path $s14 'scripts\validate-skill.ps1') @()
+  Assert-True ($r14.Code -ne 0 -and $r14.Output -match '未知档位') 'validate-skill rejects unknown tier names'
 }
 finally {
   if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
